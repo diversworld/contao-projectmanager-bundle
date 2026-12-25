@@ -35,6 +35,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
         'label' => [
             'fields' => ['title'],
             'format' => '%s',
+            'label_callback' => [\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::class, 'milestone'],
         ],
         'global_operations' => [
             'all' => [

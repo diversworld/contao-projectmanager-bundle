@@ -70,7 +70,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         '__selector__' => ['addNotes'],
         'default' => '{title_legend},title,alias,priority,status,progress,autoProgress,assigned_to;
                            {task_legend},predecessor,successor,milestone;
-                           {date_legend},startDate,endDate;
+                           {date_legend},startDate,endDate,actualStart,actualEnd,workReports;
                            {details_legend},description,addNotes;{publish_legend},published,start,stop',
     ],
     'fields' => [
@@ -285,26 +285,7 @@ class tl_project_task extends Backend
 
     public function listTask(array $row): string
     {
-        $prio = ucfirst($row['priority'] ?? '');
-        if (!empty($row['autoProgress'])) {
-            $steps = System::getContainer()->get('doctrine')->getConnection()->fetchAllAssociative(
-                'SELECT plannedHours,progress,status FROM tl_project_task_work WHERE pid=? AND tstamp>0', [$row['id']]
-            );
-            $row['progress'] = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::progress($steps, (int)$row['progress']);
-        }
-        $prog = (string) ($row['progress'] ?? '0') . '%';
-
-        $dates = [];
-        if (!empty($row['startDate'])) {
-            $dates[] = Date::parse(Config::get('dateFormat'), $row['startDate']);
-        }
-        if (!empty($row['endDate'])) {
-            $dates[] = Date::parse(Config::get('dateFormat'), $row['endDate']);
-        }
-        $dateStr = empty($dates) ? '' : ' <span style="color:#888">(' . implode(' – ', $dates) . ')</span>';
-
-        return '<div class="tl_content_left"><strong>'.StringUtil::specialchars($row['title']).'</strong>'.$dateStr.' — '
-            . '<span>Prio: '.$prio.'</span>, <span>Fortschritt: '.$prog.'</span></div>';
+        return (new \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning())->task($row);
     }
 
     public function groupByStatus(string $group, string $mode, string $field, array $row, DataContainer $dc): string
@@ -326,3 +307,6 @@ class tl_project_task extends Backend
 $GLOBALS['TL_DCA']['tl_project_task']['fields']['autoProgress'] = [
     'inputType' => 'checkbox', 'sql' => "char(1) NOT NULL default ''",
 ];
+
+\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::addTracking($GLOBALS['TL_DCA']['tl_project_task']);
+$GLOBALS['TL_DCA']['tl_project_task']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];

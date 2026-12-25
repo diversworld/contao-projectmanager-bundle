@@ -39,3 +39,19 @@ Zugriffsbeschränkung ist nicht enthalten.
 ## Rechentests
 
 Im Bundle-Verzeichnis mit `php tests/report.php` ausführen.
+
+## Termine und Arbeitsberichte
+
+Das Frontend zeigt für jeden Arbeitsschritt die geplanten Start- und Endtermine mit Uhrzeit. Die tatsächlichen Termine
+sind Kalendertage. Die erste Zeitbuchung startet den Schritt und die Aufgabe. Bei rückdatierten Buchungen zählt der
+früheste Arbeitstag. Bei 100 Prozent Fortschritt gilt der letzte gebuchte Arbeitstag als Ist-Ende. Bei erneuter
+Bearbeitung unter 100 Prozent wird das Ende wieder geöffnet. Bei manueller Fortschrittspflege können Aufgabe und Schritt
+unterschiedlich weit fortgeschritten sein. Änderungen an Titel oder Beschreibung allein zählen nicht als Arbeitstag.
+
+In der Backend-Bearbeitung einer Aufgabe oder eines Schritts stehen unter **Arbeitsberichte** die Buchungen mit Datum,
+Mitglied, Stunden und Text. Die neueste Buchung erscheint zuerst. Dafür ist die Feldberechtigung für
+`tl_project_time::notes` erforderlich. Das redaktionelle Feld **Ergebnis** bleibt unabhängig. Korrekturen sind in den
+Zeitbuchungen des Schritts möglich und werden in beiden Berichtsansichten berücksichtigt.
+
+Nach dem Einspielen des Bundles die Contao-Datenbankmigration ausführen. Für vorhandene Buchungen kann
+`ActualDates::refresh($connection, $taskId)` die Ist-Termine je Aufgabe nachberechnen.

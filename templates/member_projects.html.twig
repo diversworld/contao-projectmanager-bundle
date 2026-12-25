@@ -1,3 +1,9 @@
+{% macro dates(item) %}
+    <div class="pm-dates">
+        <span><strong>Geplant</strong> {{ item.startDate ? item.startDate|date('d.m.Y H:i') : 'offen' }} – {{ item.endDate ? item.endDate|date('d.m.Y H:i') : 'offen' }}</span>
+        <span><strong>Tatsächlich</strong> {{ item.actualStart ? item.actualStart|date('d.m.Y') : 'nicht begonnen' }}{% if item.actualStart %} – {{ item.actualEnd ? item.actualEnd|date('d.m.Y') : 'laufend' }}{% endif %}</span>
+    </div>
+{% endmacro %}
 <section class="pm-board" id="{{ instance }}">
     <style>
         .pm-board {
@@ -198,6 +204,18 @@
             outline: 3px solid #ca7514;
             outline-offset: 3px
         }
+
+        .pm-board .pm-dates {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .4rem 1.5rem;
+            margin: .6rem 0;
+            font-size: .9rem
+        }
+
+        .pm-board .pm-dates strong {
+            color: var(--teal)
+        }
     </style>
     {% if not loggedIn %}
         <p>Bitte anmelden, um deine Projekte und Aufgaben zu sehen.</p>
@@ -269,6 +287,7 @@
                                 {% if saved %}<p class="pm-note" role="status">{{ saved }}</p>{% endif %}
                                 {% if error %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
                             {% endif %}
+                            {{ _self.dates(task) }}
                             {% if task.plainDescription %}<p>{{ task.plainDescription|nl2br }}</p>{% endif %}
                             {% if view != 'dashboard' and task.canEditContent %}
                                 {% set editing = activeTask == task.id and draft.operation|default('') == 'content' %}
@@ -293,6 +312,7 @@
                                     <h4>{{ step.title }} · {{ step.progress }} %</h4>
                                     <small>{{ step.status }} · {{ step.hours|number_format(2, ',', '.') }} h von dir
                                         · {{ step.plannedHours|number_format(2, ',', '.') }} h geplant</small>
+                                    {{ _self.dates(step) }}
                                     {% if step.description %}<p>{{ step.description|striptags }}</p>{% endif %}
                                     {% if step.instructions %}<p><strong>Arbeitsanweisung</strong>
                                         <br>{{ step.instructions|striptags }}</p>{% endif %}
@@ -302,7 +322,7 @@
                                             {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, step:step.id, previous:step.progress, oldTotal:task.progress} %}
                                                 <input type="hidden" name="{{ name }}" value="{{ value }}">
                                             {% endfor %}
-                                            <label>Datum<input type="date" name="day" required
+                                            <label>Arbeitstag<input type="date" name="day" required
                                                                max="{{ 'now'|date('Y-m-d') }}"
                                                                value="{{ retry ? draft.day|default('') : 'now'|date('Y-m-d') }}"></label>
                                             <label>Stunden<input name="hours" inputmode="decimal" required

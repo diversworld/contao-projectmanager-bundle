@@ -21,6 +21,7 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
         ],
     ],
     'list' => [
+        'label' => ['fields' => ['id'], 'format' => 'Abhängigkeit #%s'],
         'sorting' => [
             'mode'         => 4,
             'fields'       => ['sorting'],

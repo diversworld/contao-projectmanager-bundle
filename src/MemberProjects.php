@@ -20,7 +20,7 @@ final class MemberProjects
 
         $now = time();
         $sql = "SELECT p.id projectId,p.title projectTitle,p.projectStatus,p.leader,p.deputy,
-                t.id,t.title,t.description,t.assigned_to,t.startDate,t.endDate,t.progress,t.autoProgress,t.milestone
+                t.id,t.title,t.description,t.assigned_to,t.startDate,t.endDate,t.actualStart,t.actualEnd,t.progress,t.autoProgress,t.milestone
             FROM tl_project p JOIN tl_project_task t ON t.pid=p.id
             WHERE p.published=1 AND t.published=1 AND p.tstamp>0 AND t.tstamp>0
             AND p.start+0<=:now AND (p.stop='' OR p.stop+0>:now)
@@ -39,7 +39,7 @@ final class MemberProjects
 
         $ids = implode(',', array_map('intval', array_column($tasks, 'id')));
         $steps = $history = $projects = [];
-        foreach ($this->db->fetchAllAssociative("SELECT id,pid,title,member,status,progress,plannedHours,description,instructions
+        foreach ($this->db->fetchAllAssociative("SELECT id,pid,title,member,status,progress,plannedHours,description,instructions,startDate,endDate,actualStart,actualEnd
             FROM tl_project_task_work WHERE pid IN ($ids) AND tstamp>0 ORDER BY sorting,id" . ($lockTask ? ' FOR UPDATE' : '')) as $step) {
             $steps[$step['pid']][] = $step;
         }
@@ -65,6 +65,7 @@ final class MemberProjects
             $task['steps'] = [];
             if (!$children && $owner) {
                 $children[] = ['id' => 0, 'member' => $member, 'title' => 'Meine Arbeit', 'progress' => $task['progress'],
+                    'startDate' => 0, 'endDate' => 0, 'actualStart' => 0, 'actualEnd' => 0,
                     'status' => '', 'description' => '', 'instructions' => '', 'plannedHours' => 0];
             }
             foreach ($children as $step) {
@@ -250,6 +251,7 @@ final class MemberProjects
             }
             $db->insert('tl_project_time', ['pid' => $stepId, 'member' => $member, 'hours' => $hours, 'workDate' => $date->getTimestamp(),
                 'tstamp' => time(), 'notes' => $note]);
+            ActualDates::refresh($db, $taskId);
         });
     }
 }

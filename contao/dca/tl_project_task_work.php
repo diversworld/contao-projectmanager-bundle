@@ -2,7 +2,8 @@
 
 use Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning;
 
-$work = Planning::child('tl_project_task', '{title_legend},title,member,status,priority,startDate,endDate,plannedHours,progress;{details_legend},description,instructions,result,attachments,notes');
+$work = Planning::child('tl_project_task', '{title_legend},title,member,status,priority,startDate,endDate,plannedHours,progress,actualStart,actualEnd,workReports;{details_legend},description,instructions,result,attachments,notes');
+$work['list']['label'] = ['fields' => ['title'], 'format' => '%s'];
 $work['config']['ctable'] = ['tl_project_time', 'tl_content'];
 $work['list']['operations'] += [
     'times' => ['label' => ['Zeitbuchungen', 'Zeitbuchungen'], 'href' => 'table=tl_project_time', 'icon' => 'member.svg'],
@@ -23,3 +24,7 @@ foreach (['description', 'instructions', 'result', 'notes'] as $key) {
     $work['fields'][$key] = ['inputType' => 'textarea', 'exclude' => true, 'eval' => ['rte' => 'tinyMCE', 'tl_class' => 'clr'], 'sql' => 'text NULL'];
 }
 $GLOBALS['TL_DCA']['tl_project_task_work'] = $work;
+
+\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::addTracking($GLOBALS['TL_DCA']['tl_project_task_work']);
+$GLOBALS['TL_DCA']['tl_project_task_work']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];
+$GLOBALS['TL_DCA']['tl_project_task_work']['config']['ondelete_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'deleted'];
