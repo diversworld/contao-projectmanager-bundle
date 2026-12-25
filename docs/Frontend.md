@@ -31,3 +31,28 @@ und abgebrochene Projekte bleiben schreibgeschützt.
 
 Buchungen sind zusätzliche Einträge. Korrekturen erfolgen im Backend. Interne Notizen, Finanzfelder und fremde
 Zeitberichte werden im Frontend nicht angezeigt.
+
+## Getrennte Frontend-Module
+
+Unter **Themes → Frontend-Module → Projektaufgaben** stehen zusätzlich zwei eigenständige Typen zur Verfügung. Beide
+lassen sich als Inhaltselement „Modul“ in Artikel einbinden. Gäste erhalten einen Anmeldehinweis.
+
+- **Mein Arbeitsvorrat** (`project_worklist`) zeigt eigene bearbeitbare Aufgaben nach Fälligkeit. Erledigte Aufgaben
+  stehen am Ende. Die Übersicht zählt offene, überfällige und blockierte Aufgaben. Im aufgeklappten Eintrag lassen sich
+  Stunden, Arbeitsbericht und Fortschritt speichern.
+- **Projekt-Dashboard** (`project_dashboard`) zeigt den nach Soll-Stunden gewichteten Fortschritt aller veröffentlichten
+  Aufgaben eines zugeordneten Projekts. Ohne Schätzungen zählen die Aufgaben gleich. Zeitplan und Details beschränken
+  sich auf die für das Mitglied sichtbaren Aufgaben. Dieses Modul verarbeitet keine Buchungen.
+
+Die bisherige kombinierte Ansicht **Meine Projekte** (`project_listing`) bleibt erhalten.
+
+## Aufgabeninhalt ändern
+
+Bei aktiven, direkt zugewiesenen Aufgaben im Arbeitsvorrat oder in „Meine Projekte“ die Aufgabe öffnen und
+**Aufgabeninhalt bearbeiten** wählen. Titel und Beschreibung lassen sich ohne Zeitbuchung speichern. Geänderte
+Beschreibungen werden als einfacher Text mit Zeilenumbrüchen gespeichert. Eine reine Titeländerung lässt die bestehende
+Formatierung der Beschreibung unverändert. Die Zuordnung zu einem einzelnen Arbeitsschritt allein erlaubt keine Änderung
+der übergeordneten Aufgabenbeschreibung.
+
+Mit **Arbeit speichern** werden Arbeitsbericht, Zeit und Fortschritt separat erfasst. Änderungen am Aufgabeninhalt vor
+einer Zeitbuchung speichern.

@@ -25,7 +25,7 @@ final class Dependencies
             return [];
         }
 
-        if ('milestonePredecessor' === $dc->field) {
+        if (in_array($dc->field, ['milestonePredecessor', 'milestoneSuccessor'], true)) {
             return $this->db()->fetchAllKeyValue('SELECT id,title FROM tl_project_milestone WHERE pid=? AND tstamp>0 ORDER BY title', [$project]);
         }
 
@@ -35,11 +35,11 @@ final class Dependencies
     public function label(array $row): string
     {
         $labels = [];
-        foreach (['predecessor' => 'Vorgänger', 'milestonePredecessor' => 'Meilenstein', 'successor' => 'Nachfolger'] as $field => $label) {
+        foreach (['predecessor' => 'Vorgänger', 'milestonePredecessor' => 'Meilenstein als Vorgänger', 'successor' => 'Nachfolger', 'milestoneSuccessor' => 'Meilenstein als Nachfolger'] as $field => $label) {
             if (empty($row[$field])) {
                 continue;
             }
-            $table = 'milestonePredecessor' === $field ? 'tl_project_milestone' : 'tl_project_task';
+            $table = in_array($field, ['milestonePredecessor', 'milestoneSuccessor'], true) ? 'tl_project_milestone' : 'tl_project_task';
             $title = $this->db()->fetchOne("SELECT title FROM $table WHERE id=?", [$row[$field]]);
             $labels[] = $label . ' · ' . htmlspecialchars((string)($title ?: '#' . $row[$field]), ENT_QUOTES);
         }
@@ -73,6 +73,9 @@ final class Dependencies
             if ($row['milestonePredecessor']) {
                 $before[] = 'm' . $row['milestonePredecessor'];
             }
+            if ($row['milestoneSuccessor']) {
+                $after[] = 'm' . $row['milestoneSuccessor'];
+            }
             if ($row['successor']) {
                 $after[] = (string)$row['successor'];
             }
@@ -86,18 +89,18 @@ final class Dependencies
 
     public function updateTask(int $task, $before, $after): void
     {
-        $desired = ['predecessor' => [], 'milestonePredecessor' => [], 'successor' => []];
-        foreach (StringUtil::deserialize($before, true) as $key) {
-            $key = (string)$key;
-            if (preg_match('/^m([1-9]\d*)$/D', $key, $match)) {
-                $desired['milestonePredecessor'][(int)$match[1]] = true;
-            } elseif (ctype_digit($key) && (int)$key > 0 && (int)$key !== $task) {
-                $desired['predecessor'][(int)$key] = true;
-            }
-        }
-        foreach (StringUtil::deserialize($after, true) as $key) {
-            if ((int)$key > 0 && (int)$key !== $task) {
-                $desired['successor'][(int)$key] = true;
+        $desired = [];
+        foreach (['predecessor' => $before, 'successor' => $after] as $field => $values) {
+            $milestoneField = 'milestone' . ucfirst($field);
+            $desired[$field] = [];
+            $desired[$milestoneField] = [];
+            foreach (StringUtil::deserialize($values, true) as $key) {
+                $key = (string)$key;
+                if (preg_match('/^m([1-9]\d*)$/D', $key, $match)) {
+                    $desired[$milestoneField][(int)$match[1]] = true;
+                } elseif (ctype_digit($key) && (int)$key > 0 && (int)$key !== $task) {
+                    $desired[$field][(int)$key] = true;
+                }
             }
         }
 

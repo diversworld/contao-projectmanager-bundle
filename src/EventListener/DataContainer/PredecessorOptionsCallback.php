@@ -14,6 +14,11 @@ class PredecessorOptionsCallback
 
     public function __invoke(DataContainer $dc): array
     {
+        return self::projectOptions($dc);
+    }
+
+    public static function projectOptions(DataContainer $dc): array
+    {
         $tasks = [];
         if (!$dc->activeRecord) {
             return $tasks;

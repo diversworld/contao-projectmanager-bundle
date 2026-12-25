@@ -202,19 +202,32 @@
     {% if not loggedIn %}
         <p>Bitte anmelden, um deine Projekte und Aufgaben zu sehen.</p>
     {% else %}
-        {% if saved %}<p class="pm-note" role="status">Arbeitsbericht und Fortschritt gespeichert.</p>{% endif %}
-        {% if error %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
+
+        {% if error and not activeTask %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
         {% for project in projects %}
             <article>
                 <header>
-                    <div><small>{{ project.status|default('Projekt') }} · {{ project.tasks|length }} Aufgaben</small>
+                    <div><small>{{ project.status|default('Projekt') }}</small>
                         <h3>{{ project.title }}</h3></div>
                     <div>
-                        <div class="pm-kpi">{{ project.progress }} %</div>
-                        <small>Sichtbare Aufgaben · {{ project.hours|number_format(2, ',', '.') }} h von dir</small>
+                        {% if view == 'worklist' %}
+                            <div class="pm-kpi">{{ project.open }} offen</div>
+                            <small>{{ project.late }} überfällig · {{ project.blocked }} blockiert</small>
+                        {% elseif view == 'dashboard' %}
+                            <div class="pm-kpi">{{ project.progress }} % Projektfortschritt</div>
+                            <small>{{ project.complete }} von {{ project.total }} Aufgaben erledigt · {{ project.late }}
+                                überfällig</small>
+                        {% else %}
+                            <div class="pm-kpi">{{ project.progress }} %</div>
+                            <small>Sichtbare Aufgaben · {{ project.hours|number_format(2, ',', '.') }} h von dir</small>
+                        {% endif %}
                     </div>
                 </header>
-                {% if project.from %}
+                {% if view == 'dashboard' %}
+                    <p class="pm-inner">Gesamtwerte für alle veröffentlichten Aufgaben. Der Zeitplan und die Details
+                        zeigen deine sichtbaren Aufgaben.</p>
+                {% endif %}
+                {% if view != 'worklist' and project.from %}
                     {% set span = project.to - project.from + 86400 %}
                     <div class="pm-chart" tabindex="0" role="region" aria-label="Gantt-Diagramm">
                         <div class="pm-row"><strong>Zeitplan</strong><small
@@ -222,7 +235,8 @@
                         </div>
                         {% for task in project.tasks %}
                             <div class="pm-row">
-                                <a href="#{{ instance }}-{{ task.id }}">{{ task.title }} · {{ task.progress }} %</a>
+                                <a href="{{ pageUrl }}#{{ instance }}-{{ task.id }}">{{ task.title }}
+                                    · {{ task.progress }} %</a>
                                 {% set start = task.startDate ?: task.endDate %}
                                 {% if start %}
                                     {% set end = task.endDate ?: start %}
@@ -238,13 +252,42 @@
                     </div>
                 {% endif %}
                 {% for task in project.tasks %}
-                    <details id="{{ instance }}-{{ task.id }}" {{ project.tasks|length == 1 ? 'open' : '' }}>
+                    <details
+                        id="{{ instance }}-{{ task.id }}" {{ (activeTask == task.id or (project.tasks|length == 1 and view != 'dashboard')) ? 'open' : '' }}>
                         <summary>
-                            <b>{{ task.title }}</b><small>{% if task.startDate %}ab {{ task.startDate|date('d.m.Y') }} {% endif %}{% if task.endDate %}bis {{ task.endDate|date('d.m.Y') }}{% endif %}</small> {{ task.progress }}
+                            <b>{{ task.title }}</b>
+                            {% if view == 'worklist' %}
+                            {% if task.done %}<small>Erledigt</small>{% endif %}
+                            {% if task.late %}<small class="pm-error">Überfällig</small>{% endif %}
+                            {% if task.blocked %}<small class="pm-error">Blockiert</small>{% endif %}
+                            {% endif %}
+                            <small>{% if task.startDate %}ab {{ task.startDate|date('d.m.Y') }} {% endif %}{% if task.endDate %}bis {{ task.endDate|date('d.m.Y') }}{% endif %}</small> {{ task.progress }}
                             %
                         </summary>
                         <div class="pm-inner">
-                            {% if task.description %}<p>{{ task.description|striptags }}</p>{% endif %}
+                            {% if activeTask == task.id %}
+                                {% if saved %}<p class="pm-note" role="status">{{ saved }}</p>{% endif %}
+                                {% if error %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
+                            {% endif %}
+                            {% if task.plainDescription %}<p>{{ task.plainDescription|nl2br }}</p>{% endif %}
+                            {% if view != 'dashboard' and task.canEditContent %}
+                                {% set editing = activeTask == task.id and draft.operation|default('') == 'content' %}
+                                <details {{ editing ? 'open' : '' }}>
+                                    <summary>Aufgabeninhalt bearbeiten</summary>
+                                    <form method="post" action="{{ pageUrl }}#{{ instance }}-{{ task.id }}">
+                                        {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, operation:'content', revision:task.revision} %}
+                                            <input type="hidden" name="{{ name }}" value="{{ value }}">
+                                        {% endfor %}
+                                        <label class="pm-full">Titel<input name="title" required maxlength="255"
+                                                                           value="{{ editing ? draft.title|default('') : task.title }}"></label>
+                                        <label class="pm-full">Beschreibung<textarea name="description"
+                                                                                     rows="6">{{ editing ? draft.description|default('') : task.plainDescription }}</textarea></label>
+                                        <small class="pm-full">Eine geänderte Beschreibung wird als einfacher Text mit
+                                            Zeilenumbrüchen gespeichert.</small>
+                                        <button class="pm-full" type="submit">Aufgabeninhalt speichern</button>
+                                    </form>
+                                </details>
+                            {% endif %}
                             {% for step in task.steps %}
                                 <div class="pm-step">
                                     <h4>{{ step.title }} · {{ step.progress }} %</h4>
@@ -253,33 +296,36 @@
                                     {% if step.description %}<p>{{ step.description|striptags }}</p>{% endif %}
                                     {% if step.instructions %}<p><strong>Arbeitsanweisung</strong>
                                         <br>{{ step.instructions|striptags }}</p>{% endif %}
-                                    {% if step.editable %}
-                                        <form method="post" action="#{{ instance }}">
+                                    {% if view != 'dashboard' and step.editable %}
+                                        {% set retry = activeTask == task.id and draft.step is defined and draft.step == step.id %}
+                                        <form method="post" action="{{ pageUrl }}#{{ instance }}-{{ task.id }}">
                                             {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, step:step.id, previous:step.progress, oldTotal:task.progress} %}
                                                 <input type="hidden" name="{{ name }}" value="{{ value }}">
                                             {% endfor %}
                                             <label>Datum<input type="date" name="day" required
                                                                max="{{ 'now'|date('Y-m-d') }}"
-                                                               value="{{ 'now'|date('Y-m-d') }}"></label>
+                                                               value="{{ retry ? draft.day|default('') : 'now'|date('Y-m-d') }}"></label>
                                             <label>Stunden<input name="hours" inputmode="decimal" required
+                                                                 value="{{ retry ? draft.hours|default('') : '' }}"
                                                                  placeholder="z. B. 1,5"></label>
                                             <label>Arbeitsschritt (%)<input type="number" min="0" max="100" required
-                                                                            name="progress" value="{{ step.progress }}"></label>
+                                                                            name="progress"
+                                                                            value="{{ retry ? draft.progress|default(step.progress) : step.progress }}"></label>
                                             {% if task.manual %}<label>Gesamte Aufgabe (%)<input type="number" min="0"
                                                                                                  max="100" required
                                                                                                  name="total"
-                                                                                                 value="{{ task.progress }}">
+                                                                                                 value="{{ retry ? draft.total|default(task.progress) : task.progress }}">
                                                 </label>{% endif %}
                                             <label class="pm-full">Was hast du erledigt?<textarea name="note" required
                                                                                                   maxlength="2000"
-                                                                                                  rows="3"></textarea></label>
+                                                                                                  rows="3">{{ retry ? draft.note|default('') : '' }}</textarea></label>
                                             <label class="pm-full"><input type="checkbox" name="blocked"
-                                                                          value="1" {{ step.status == 'Blockiert' ? 'checked' : '' }}>
+                                                                          value="1" {{ (retry ? draft.blocked is defined : step.status == 'Blockiert') ? 'checked' : '' }}>
                                                 Arbeitsschritt blockiert</label>
                                             <button class="pm-full" type="submit">Arbeit speichern</button>
                                         </form>
                                     {% endif %}
-                                    {% if step.entries %}
+                                    {% if view != 'dashboard' and step.entries %}
                                         <details>
                                             <summary>Meine Buchungen ({{ step.entries|length }})</summary>
                                             {% for entry in step.entries %}
@@ -294,6 +340,7 @@
                     </details>
                 {% endfor %}
             </article>
-        {% else %}<p>Für dich sind aktuell keine veröffentlichten Aufgaben vorhanden.</p>{% endfor %}
+        {% else %}
+            <p>{{ view == 'worklist' ? 'Aktuell sind dir keine bearbeitbaren Aufgaben zugewiesen.' : 'Für dich sind aktuell keine veröffentlichten Aufgaben vorhanden.' }}</p>{% endfor %}
     {% endif %}
 </section>

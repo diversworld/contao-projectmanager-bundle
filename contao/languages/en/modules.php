@@ -26,4 +26,5 @@ $GLOBALS['TL_LANG']['MOD']['project_gantt'] = ['Gantt Chart', 'Gantt Chart of th
  */
 $GLOBALS['TL_LANG']['FMD']['project_modules'] = 'Projektaufgaben';
 $GLOBALS['TL_LANG']['FMD'][ProjectListingController::TYPE] = ['Projektaufgaben', 'Verwaltung von Projektaufgaben'];
-
+$GLOBALS['TL_LANG']['FMD']['project_worklist'] = ['My work queue', 'Update assigned tasks and record time'];
+$GLOBALS['TL_LANG']['FMD']['project_dashboard'] = ['Project dashboard', 'View project progress and schedule'];

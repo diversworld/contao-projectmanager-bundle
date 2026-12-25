@@ -91,10 +91,20 @@ class ProjectGanttModule extends AbstractBackendController
         $report = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::load($selectedId);
         $ganttTasks = [];
         $db = System::getContainer()->get('doctrine')->getConnection();
+        // Frappe erwartet die Vorgänger am Ziel des Pfeils.
+        $milestoneSources = [];
+        foreach ($db->fetchAllAssociative(
+            'SELECT DISTINCT d.milestoneSuccessor, t.id FROM tl_project_task_dependency d
+             JOIN tl_project_task t ON t.id=d.pid
+             WHERE t.pid=? AND t.startDate>0 AND d.milestoneSuccessor>0 ORDER BY t.id',
+            [$selectedId]
+        ) as $edge) {
+            $milestoneSources[$edge['milestoneSuccessor']][] = $edge['id'];
+        }
         foreach ($db->fetchAllAssociative('SELECT id,title,milestoneDate,status FROM tl_project_milestone WHERE pid=? AND tstamp>0 AND milestoneDate>0', [$selectedId]) as $milestone) {
             $date = date('Y-m-d', (int)$milestone['milestoneDate']);
             $ganttTasks[] = ['id' => 'm' . $milestone['id'], 'name' => '◆ ' . $milestone['title'], 'start' => $date, 'end' => $date,
-                'progress' => 'Erledigt' === $milestone['status'] ? 100 : 0, 'dependencies' => '', 'custom_class' => 'milestone'];
+                'progress' => 'Erledigt' === $milestone['status'] ? 100 : 0, 'dependencies' => implode(',', $milestoneSources[$milestone['id']] ?? []), 'custom_class' => 'milestone'];
         }
         if (Input::get('steps')) {
             foreach ($report['tasks'] ?? [] as $parent) {

@@ -79,6 +79,10 @@ final class MemberProjects
                 $projects[$pid]['hours'] += $step['hours'];
                 $task['steps'][$step['id']] = $step;
             }
+            $task['canEditContent'] = $owner && $open;
+            $task['revision'] = hash('sha256', serialize([$task['title'], $task['description']]));
+            $text = preg_replace('~<br\s*/?>\r?\n?|</(?:p|li|div)>~i', "\n", (string)$task['description']);
+            $task['plainDescription'] = trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
             $task['manual'] = !$task['autoProgress'] && $owner;
             $projects[$pid]['tasks'][$task['id']] = $task;
         }
@@ -98,6 +102,114 @@ final class MemberProjects
         }
 
         return $projects;
+    }
+
+    public function worklist(int $member): array
+    {
+        $projects = $this->overview($member);
+        foreach ($projects as $id => &$project) {
+            $project['open'] = $project['late'] = $project['blocked'] = 0;
+            foreach ($project['tasks'] as $key => &$task) {
+                $task['steps'] = array_filter($task['steps'], static fn($step) => $step['editable']);
+                if (!$task['steps'] && !$task['canEditContent']) {
+                    unset($project['tasks'][$key]);
+                    continue;
+                }
+                $pending = array_filter($task['steps'], static fn($step) => $step['progress'] < 100);
+                $task['done'] = !$pending && (($task['steps'] && !$task['manual']) || $task['progress'] >= 100);
+                $task['late'] = !$task['done'] && $task['endDate'] && (int)$task['endDate'] < time();
+                $task['blocked'] = in_array('Blockiert', array_column($pending, 'status'), true);
+                $project['open'] += (int)!$task['done'];
+                $project['late'] += (int)$task['late'];
+                $project['blocked'] += (int)$task['blocked'];
+            }
+            unset($task);
+            if (!$project['tasks']) {
+                unset($projects[$id]);
+                continue;
+            }
+            uasort($project['tasks'], static fn($a, $b) => [$a['done'], (int)($a['endDate'] ?: PHP_INT_MAX), $a['id']]
+                <=> [$b['done'], (int)($b['endDate'] ?: PHP_INT_MAX), $b['id']]
+            );
+        }
+
+        return $projects;
+    }
+
+    public function dashboard(int $member): array
+    {
+        $projects = $this->overview($member);
+        if (!$projects) {
+            return [];
+        }
+
+        // Only aggregate progress for other published tasks in a visible project.
+        $ids = implode(',', array_map('intval', array_keys($projects)));
+        $rows = $this->db->fetchAllAssociative("SELECT t.pid,t.id,t.progress,t.autoProgress,t.endDate,
+                w.id stepId,w.plannedHours,w.status,w.progress stepProgress
+            FROM tl_project_task t LEFT JOIN tl_project_task_work w ON w.pid=t.id AND w.tstamp>0
+            WHERE t.pid IN ($ids) AND t.published=1 AND t.tstamp>0
+            AND t.start+0<=? AND (t.stop='' OR t.stop+0>?)", [time(), time()]);
+        $tasks = $steps = [];
+        foreach ($rows as $row) {
+            $tasks[$row['pid']][$row['id']] = $row;
+            if ($row['stepId']) {
+                $steps[$row['id']][] = ['progress' => $row['stepProgress'], 'status' => $row['status'], 'plannedHours' => $row['plannedHours']];
+            }
+        }
+        foreach ($projects as $id => &$project) {
+            $all = $tasks[$id] ?? [];
+            $project['complete'] = $project['late'] = 0;
+            foreach ($all as $key => &$task) {
+                $children = $steps[$key] ?? [];
+                unset($task['status']);
+                $task['plannedHours'] = array_sum(array_column($children, 'plannedHours'));
+                if ($task['autoProgress']) {
+                    $task['progress'] = ProjectReport::progress($children, (int)$task['progress']);
+                }
+                if ($task['progress'] >= 100) {
+                    ++$project['complete'];
+                } elseif ($task['endDate'] && (int)$task['endDate'] < time()) {
+                    ++$project['late'];
+                }
+            }
+            unset($task);
+            $project['total'] = count($all);
+            $project['progress'] = ProjectReport::progress($all);
+        }
+
+        return $projects;
+    }
+
+    public function editTask(int $member, array $input): void
+    {
+        $id = (int)($input['task'] ?? 0);
+        $title = trim($input['title'] ?? '');
+        $description = trim(str_replace("\r\n", "\n", $input['description'] ?? ''));
+        if ($id <= 0 || $title === '' || mb_strlen($title) > 255 || !isset($input['description'])) {
+            throw new \DomainException('Bitte einen Aufgabentitel mit maximal 255 Zeichen eingeben.');
+        }
+
+        $this->db->transactional(function (Connection $db) use ($member, $id, $title, $description, $input): void {
+            $projects = $this->overview($member, $id);
+            $task = reset($projects)['tasks'][$id] ?? null;
+            if (empty($task['canEditContent'])) {
+                throw new \DomainException('Diese Aufgabe ist nicht mehr zur Bearbeitung freigegeben.');
+            }
+            if (!hash_equals($task['revision'], $input['revision'] ?? '')) {
+                throw new \DomainException('Die Aufgabe wurde inzwischen geändert. Bitte den aktuellen Inhalt prüfen.');
+            }
+
+            $changes = ['title' => $title, 'tstamp' => time()];
+            if ($description !== $task['plainDescription']) {
+                $html = nl2br(htmlspecialchars($description, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), false);
+                if (strlen($html) > 65535) {
+                    throw new \DomainException('Die Aufgabenbeschreibung ist zu lang.');
+                }
+                $changes['description'] = $html;
+            }
+            $db->update('tl_project_task', $changes, ['id' => $id, 'assigned_to' => $member]);
+        });
     }
 
     public function book(int $member, array $input): void

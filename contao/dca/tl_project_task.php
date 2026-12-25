@@ -139,11 +139,9 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         ],
 		'successor' => [
             'inputType' => 'select',
-            'foreignKey'=> 'tl_project_task.title',
             'options_callback' => [SuccessorOptionsCallback::class, '__invoke'],
             'eval'      => ['includeBlankOption'=>true, 'multiple' => true, 'chosen'=>true, 'tl_class'=>'w50'],
             'sql' => "text default NULL",
-            'relation'  => ['type' => 'hasMany', 'load' => 'lazy']
         ],
         'milestone' => [
             'inputType' => 'checkbox',

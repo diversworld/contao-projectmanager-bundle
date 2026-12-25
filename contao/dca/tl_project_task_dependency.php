@@ -33,7 +33,7 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
         ],
     ],
     'palettes' => [
-        'default' => '{dependency_legend},predecessor,milestonePredecessor,successor',
+        'default' => '{dependency_legend},predecessor,milestonePredecessor,successor,milestoneSuccessor',
     ],
     'fields' => [
         'id' => [
@@ -52,7 +52,7 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
     ],
 ];
 
-foreach (['predecessor' => 'Aufgabe als Vorgänger', 'milestonePredecessor' => 'Meilenstein als Vorgänger', 'successor' => 'Nachfolger'] as $field => $label) {
+foreach (['predecessor' => 'Aufgabe als Vorgänger', 'milestonePredecessor' => 'Meilenstein als Vorgänger', 'successor' => 'Aufgabe als Nachfolger', 'milestoneSuccessor' => 'Meilenstein als Nachfolger'] as $field => $label) {
     $GLOBALS['TL_DCA']['tl_project_task_dependency']['fields'][$field] = [
         'label' => [$label, ''],
         'inputType' => 'select',
