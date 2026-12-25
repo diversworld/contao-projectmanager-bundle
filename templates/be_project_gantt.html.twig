@@ -22,28 +22,42 @@
             {% endfor %}
         {% endif %}
     </select>
-    <label><input type="checkbox" name="steps" value="1" onchange="this.form.submit()" {{ steps|default(false) ? 'checked' : '' }}> Arbeitsschritte im Diagramm</label>
+    <label><input type="checkbox" name="steps" value="1"
+                  onchange="this.form.submit()" {{ steps|default(false) ? 'checked' : '' }}> Arbeitsschritte im Diagramm</label>
     <noscript><button type="submit">Anzeigen</button></noscript>
 </form>
 {% if report|default(null) %}
-<section class="tl_listing_container">
-    <h2>Projektübersicht · {{ report.status }} · Leitung {{ report.manager|default('offen') }}</h2>
-    <p><progress max="100" value="{{ report.progress }}"></progress> {{ report.progress }} % erledigt · {{ report.actual }} h gebucht · {{ report.plan }} h geplant</p>
-    {% if report.finance is defined %}
-        {% set f = report.finance %}
-        <p>Budget {{ f.budget|number_format(2, ',', '.') }} {{ f.currency }} · Personalkosten {{ f.cost|number_format(2, ',', '.') }} {{ f.currency }} · Rest {{ f.remaining|number_format(2, ',', '.') }} {{ f.currency }}
-        {% if f.percent is not null %}
-            <strong style="color:{{ f.percent >= 100 ? '#ce3838' : (f.percent >= 80 ? '#b46a00' : '#258345') }}">{{ f.percent }} % verbraucht</strong>
-        {% endif %}</p>
-    {% endif %}
-    {% for task in report.tasks %}
-        <details><summary>{{ task.title }} · {{ task.progress }} % · {{ task.actual }} / {{ task.plannedHours }} h (Ist / Soll)</summary>
-            <ul>{% for step in task.steps %}
-                <li>{{ step.title }} · {{ step.status }} · {{ step.progress }} % · {{ step.actual }} / {{ step.plannedHours }} h</li>
-            {% else %}<li>Keine Arbeitsschritte</li>{% endfor %}</ul>
-        </details>
-    {% endfor %}
-</section>
+    <section class="tl_listing_container">
+        <h2>Projektübersicht · {{ report.status }} · Leitung {{ report.manager|default('offen') }}</h2>
+        <p>
+            <progress max="100" value="{{ report.progress }}"></progress> {{ report.progress }} % erledigt
+            · {{ report.actual }} h gebucht · {{ report.plan }} h geplant
+        </p>
+        {% if report.finance is defined %}
+            {% set f = report.finance %}
+            <p>Budget {{ f.budget|number_format(2, ',', '.') }} {{ f.currency }} ·
+                Personalkosten {{ f.cost|number_format(2, ',', '.') }} {{ f.currency }} ·
+                Rest {{ f.remaining|number_format(2, ',', '.') }} {{ f.currency }}
+                {% if f.percent is not null %}
+                    <strong
+                        style="color:{{ f.percent >= 100 ? '#ce3838' : (f.percent >= 80 ? '#b46a00' : '#258345') }}">{{ f.percent }}
+                        % verbraucht</strong>
+                {% endif %}</p>
+        {% endif %}
+        {% for task in report.tasks %}
+            <details>
+                <summary>{{ task.title }} · {{ task.progress }} % · {{ task.actual }} / {{ task.plannedHours }} h (Ist /
+                    Soll)
+                </summary>
+                <ul>{% for step in task.steps %}
+                        <li>{{ step.title }} · {{ step.status }} · {{ step.progress }} % · {{ step.actual }}
+                            / {{ step.plannedHours }} h
+                        </li>
+                    {% else %}
+                        <li>Keine Arbeitsschritte</li>{% endfor %}</ul>
+            </details>
+        {% endfor %}
+    </section>
 {% endif %}
 
 

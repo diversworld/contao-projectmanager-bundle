@@ -2,7 +2,7 @@
 
 $GLOBALS['TL_DCA']['tl_project_milestone_dependency'] = [
     'config' => [
-        'dataContainer'    => 'Table',
+        'dataContainer'    => \Contao\DC_Table::class,
         'enableVersioning' => true,
         'sql' => [
             'keys' => [

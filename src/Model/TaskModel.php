@@ -24,7 +24,10 @@ class TaskModel extends Model
 
         $tasks = [];
         while ($deps->next()) {
-            $task = self::findById($deps->predecessor);
+            if (!$deps->predecessor) {
+                continue;
+            }
+            $task = self::findByPk($deps->predecessor);
             if ($task) {
                 $tasks[] = $task;
             }
@@ -41,23 +44,34 @@ class TaskModel extends Model
         foreach ($this->getPredecessors() as $pred) {
             $deps[] = (string) $pred->id;
         }
-        return $deps;
+        $db = \Contao\System::getContainer()->get('doctrine')->getConnection();
+        foreach ($db->fetchFirstColumn('SELECT m.id FROM tl_project_task_dependency d JOIN tl_project_milestone m ON m.id=d.milestonePredecessor WHERE d.pid=? AND m.pid=? AND m.tstamp>0 AND m.milestoneDate>0', [$this->id, $this->pid]) as $id) {
+            $deps[] = 'm'.$id;
+        }
+        return array_values(array_unique($deps));
     }
 
     /**
      * Berechnet die Gesamtdauer vom Projektstart bis zu dieser Task
      */
-    public function getPathDuration(): int
+    public function getPathDuration(array $visited = []): int
     {
-        $duration = max(1, (int) ceil(($this->endDate - $this->startDate) / 86400)); // Dauer in Tagen
+        if (isset($visited[$this->id])) {
+            return 0;
+        }
+        $visited[$this->id] = true;
+        $duration = max(1, (int) ceil(((int) $this->endDate - (int) $this->startDate) / 86400)); // Dauer in Tagen
         $maxPredecessorDuration = 0;
 
         $predecessors = \Contao\StringUtil::deserialize($this->predecessor, true);
 
         foreach ($predecessors as $pid) {
+            if (!ctype_digit((string) $pid)) {
+                continue;
+            }
             $task = self::findByPk($pid);
             if ($task) {
-                $predecessorDuration = $task->getPathDuration();
+                $predecessorDuration = $task->getPathDuration($visited);
                 $maxPredecessorDuration = max($maxPredecessorDuration, $predecessorDuration);
             }
         }

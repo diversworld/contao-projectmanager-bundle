@@ -25,5 +25,5 @@ $GLOBALS['TL_LANG']['MOD']['project_gantt'] = ['Dashboard und Gantt', 'Gantt Dia
  * Frontend modules
  */
 $GLOBALS['TL_LANG']['FMD']['project_modules'] = 'Projektaufgaben';
-$GLOBALS['TL_LANG']['FMD'][ProjectListingController::TYPE] = ['Projektaufgaben', 'Verwaltung von Projektaufgaben'];
+$GLOBALS['TL_LANG']['FMD'][ProjectListingController::TYPE] = ['Meine Projekte', 'Projektübersicht, Gantt und Arbeitsberichte für Mitglieder'];
 

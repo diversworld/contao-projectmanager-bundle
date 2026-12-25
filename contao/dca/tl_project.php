@@ -23,7 +23,7 @@ use Contao\System;
 $GLOBALS['TL_DCA']['tl_project'] = [
     'config' => [
         'dataContainer'    => DC_Table::class,
-        'ctable'           => ['tl_project_task', 'tl_project_milestone'],
+        'ctable' => ['tl_project_task', 'tl_project_milestone'],
         'enableVersioning' => true,
         'sql' => [
             'keys' => [
@@ -64,7 +64,7 @@ $GLOBALS['TL_DCA']['tl_project'] = [
 
     'palettes' => [
         '__selector__' => ['addNotes'],
-        'default'      => '{title_legend},title,alias,projectNumber,projectStatus;{management_legend},leader,deputy,plannedHours,budget,currency,hourlyRate;{date_legend},startDate,endDate;{details_legend},description,addNotes;{publish_legend},published,start,stop',
+        'default' => '{title_legend},title,alias,projectNumber,projectStatus;{management_legend},leader,deputy,plannedHours,budget,currency,hourlyRate;{date_legend},startDate,endDate;{details_legend},description,addNotes;{publish_legend},published,start,stop',
     ],
 
     'subpalettes' => [
@@ -188,13 +188,13 @@ class tl_project extends Backend
 use Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning;
 
 $GLOBALS['TL_DCA']['tl_project']['fields'] += [
-    'projectNumber'=>['inputType'=>'text','eval'=>['unique'=>true,'doNotCopy'=>true,'maxlength'=>64,'tl_class'=>'w50'], 'sql'=>"varchar(64) NOT NULL default ''"],
-    'leader'=>Planning::member(),
-    'deputy'=>Planning::member(),
-    'plannedHours'=>Planning::amount(),
-    'budget'=>Planning::amount(true),
-    'hourlyRate'=>Planning::amount(true),
-    'currency'=>Planning::choice(['EUR','CHF','USD','GBP']),
-    'projectStatus'=>Planning::choice(['Planung','Aktiv','Pausiert','Abgeschlossen','Abgebrochen']),
+    'projectNumber' => ['inputType' => 'text', 'eval' => ['unique' => true, 'doNotCopy' => true, 'maxlength' => 64, 'tl_class' => 'w50'], 'sql' => "varchar(64) NOT NULL default ''"],
+    'leader' => Planning::member(),
+    'deputy' => Planning::member(),
+    'plannedHours' => Planning::amount(),
+    'budget' => Planning::amount(true),
+    'hourlyRate' => Planning::amount(true),
+    'currency' => Planning::choice(['EUR', 'CHF', 'USD', 'GBP']),
+    'projectStatus' => Planning::choice(['Planung', 'Aktiv', 'Pausiert', 'Abgeschlossen', 'Abgebrochen']),
 ];
-$GLOBALS['TL_DCA']['tl_project']['fields']['endDate']['save_callback'][] = [Planning::class,'endDate'];
+$GLOBALS['TL_DCA']['tl_project']['fields']['endDate']['save_callback'][] = [Planning::class, 'endDate'];

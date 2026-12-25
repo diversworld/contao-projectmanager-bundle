@@ -1,6 +1,5 @@
-<?php $this->extend('block_searchable'); ?>
+<?php $this->extend('block_unsearchable'); ?>
 <?php $this->block('content'); ?>
-
-<p><?= $this->text ?></p>
-
+<?= $this->text ?>
+<?= $this->workspace ?>
 <?php $this->endblock(); ?>

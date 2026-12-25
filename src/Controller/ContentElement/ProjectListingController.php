@@ -18,6 +18,7 @@ use Contao\ContentModel;
 use Contao\CoreBundle\Controller\ContentElement\AbstractContentElementController;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsContentElement;
 use Contao\CoreBundle\Twig\FragmentTemplate;
+use Diversworld\ContaoProjectmanagerBundle\MemberWorkspace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,10 +27,13 @@ class ProjectListingController extends AbstractContentElementController
 {
     public const TYPE = 'project_listing';
 
+    public function __construct(private readonly MemberWorkspace $workspace)
+    {
+    }
+
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
         $template->text = $model->text;
-
-        return $template->getResponse();
+        return $this->workspace->render($template, 'pm_ce_'.$model->id);
     }
 }

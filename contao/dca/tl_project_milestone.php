@@ -156,7 +156,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'save_callback' => [['tl_project_milestone', 'saveTasksToPivot']],
             'sql' => "blob NULL",
         ],
-        'description' => ['inputType'=>'textarea','sql'=>'text NULL'],
+        'description' => ['inputType' => 'textarea', 'sql' => 'text NULL'],
         'addNotes' => [
             'exclude'   => true,
             'inputType' => 'checkbox',

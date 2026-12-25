@@ -1,9 +1,14 @@
 <?php
 
+use Contao\DC_Table;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\Dependencies;
+
 // contao/dca/tl_project_task_dependency.php
 $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
     'config' => [
-        'dataContainer'    => 'Table',
+        'dataContainer'    => DC_Table::class,
+        'onsubmit_callback' => [[Dependencies::class, 'save']],
+        'ondelete_callback' => [[Dependencies::class, 'delete']],
         'ptable'           => 'tl_project_task', // gehört zu einer Aufgabe
         'enableVersioning' => true,
         'sql' => [
@@ -21,25 +26,14 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
             'fields'       => ['sorting'],
             'headerFields' => ['title'], // zeigt Aufgabenname im Header
             'panelLayout'  => 'filter;search,limit',
-			'child_record_callback' => function ($row) {
-				$db = \Contao\Database::getInstance();
-				$pred = $db->prepare("SELECT title FROM tl_project_task WHERE id=?")->execute($row['predecessor']);
-				$succ = $db->prepare("SELECT title FROM tl_project_task WHERE id=?")->execute($row['successor']);
-				return '<div>Vorgänger: <strong>' . ($pred->title ?? '-') . '</strong></div>'
-					. '<div>Nachfolger: <strong>' . ($succ->title ?? '-') . '</strong></div>';
-			},
+			'child_record_callback' => [Dependencies::class, 'label'],
         ],
         'operations' => [
-            'edit',
-			'copy',
-            'delete',
-            'show',
-			'cut',
-			'toggle'
+            'edit', 'delete', 'show',
         ],
     ],
     'palettes' => [
-        'default' => '{dependency_legend},predecessor,successor',
+        'default' => '{dependency_legend},predecessor,milestonePredecessor,successor',
     ],
     'fields' => [
         'id' => [
@@ -55,17 +49,15 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
         'sorting' => [
             'sql' => "int unsigned NOT NULL default 0",
         ],
-        'predecessor' => [
-            'inputType' => 'select',
-            'foreignKey'=> 'tl_project_task.title',
-            'eval'      => ['includeBlankOption'=>true, 'chosen'=>true, 'mandatory'=>true, 'tl_class'=>'w50'],
-            'sql' => "int unsigned NOT NULL default 0",
-        ],
-        'successor' => [
-            'inputType' => 'select',
-            'foreignKey'=> 'tl_project_task.title',
-            'eval'      => ['includeBlankOption'=>true, 'chosen'=>true, 'tl_class'=>'w50'],
-            'sql' => "int unsigned NOT NULL default 0",
-        ],
     ],
 ];
+
+foreach (['predecessor'=>'Aufgabe als Vorgänger', 'milestonePredecessor'=>'Meilenstein als Vorgänger', 'successor'=>'Nachfolger'] as $field=>$label) {
+    $GLOBALS['TL_DCA']['tl_project_task_dependency']['fields'][$field] = [
+        'label'=>[$label, ''],
+        'inputType'=>'select',
+        'options_callback'=>[Dependencies::class, 'options'],
+        'eval'=>['includeBlankOption'=>true,'chosen'=>true,'tl_class'=>'w50'],
+        'sql'=>'int unsigned NOT NULL default 0',
+    ];
+}

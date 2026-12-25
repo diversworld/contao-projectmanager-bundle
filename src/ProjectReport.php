@@ -16,12 +16,12 @@ final class ProjectReport
         $sum = $weight = 0;
         $weighted = array_sum(array_column($rows, 'plannedHours')) > 0;
         foreach ($rows as $row) {
-            $hours = $weighted ? (float) $row['plannedHours'] : 1;
+            $hours = $weighted ? (float)$row['plannedHours'] : 1;
             $weight += $hours;
-            $sum += $hours * (('Erledigt' === ($row['status'] ?? '')) ? 100 : (int) $row['progress']);
+            $sum += $hours * (('Erledigt' === ($row['status'] ?? '')) ? 100 : (int)$row['progress']);
         }
 
-        return (int) round($sum / $weight);
+        return (int)round($sum / $weight);
     }
 
     public static function load(int $id): array
@@ -48,14 +48,14 @@ final class ProjectReport
             $task['plannedHours'] = array_sum(array_column($children, 'plannedHours'));
             $task['actual'] = array_sum(array_column($children, 'actual'));
             if ($task['autoProgress']) {
-                $task['progress'] = self::progress($children, (int) $task['progress']);
+                $task['progress'] = self::progress($children, (int)$task['progress']);
             }
             $tasks[$task['id']] = $task;
         }
 
         $actual = array_sum(array_column($tasks, 'actual'));
-        $report = ['tasks'=>$tasks, 'actual'=>$actual, 'plan'=>$project['plannedHours'],
-            'manager'=>$project['manager'], 'status'=>$project['projectStatus'], 'progress'=>self::progress($tasks)];
+        $report = ['tasks' => $tasks, 'actual' => $actual, 'plan' => $project['plannedHours'],
+            'manager' => $project['manager'], 'status' => $project['projectStatus'], 'progress' => self::progress($tasks)];
         $security = System::getContainer()->get('security.helper');
         if ($security->isGranted(ContaoCorePermissions::USER_CAN_EDIT_FIELD_OF_TABLE, 'tl_project::budget')
             && $security->isGranted(ContaoCorePermissions::USER_CAN_EDIT_FIELD_OF_TABLE, 'tl_project::hourlyRate')) {
@@ -68,7 +68,7 @@ final class ProjectReport
     public static function finance(float $actual, array $project): array
     {
         $cost = round($actual * $project['hourlyRate'], 2);
-        $budget = (float) $project['budget'];
+        $budget = (float)$project['budget'];
 
         return [
             'budget' => $budget,

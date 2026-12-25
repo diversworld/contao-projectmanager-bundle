@@ -17,4 +17,4 @@ $GLOBALS['TL_LANG']['tl_project_milestone']['notes'] = ['Notizen', ''];
 $GLOBALS['TL_LANG']['tl_project_milestone']['published'] = ['Veröffentlicht', ''];
 $GLOBALS['TL_LANG']['tl_project_milestone']['start'] = ['Anzeigen ab', ''];
 $GLOBALS['TL_LANG']['tl_project_milestone']['stop'] = ['Anzeigen bis', ''];
-$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'] = ['Offen','In Bearbeitung','Erledigt'];
+$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'] = ['Offen', 'In Bearbeitung', 'Erledigt'];

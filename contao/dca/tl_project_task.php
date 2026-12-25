@@ -23,7 +23,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
     'config' => [
         'dataContainer'    => DC_Table::class,
         'ptable'           => 'tl_project',
-		'ctable'           => ['tl_project_task_dependency', 'tl_project_task_work', 'tl_content'],
+        'ctable' => ['tl_project_task_dependency', 'tl_project_task_work', 'tl_content'],
         'enableVersioning' => true,
 		'onsubmit_callback' => [
 			['tl_project_task', 'saveDependencies']
@@ -56,7 +56,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         ],
         'operations' => [
             'edit',
-			'tl_project_task_work' => ['label' => ['Arbeitsschritte', 'Arbeitsschritte'], 'href' => 'table=tl_project_task_work', 'icon' => 'children.svg'],
+            'tl_project_task_work' => ['label' => ['Arbeitsschritte', 'Arbeitsschritte'], 'href' => 'table=tl_project_task_work', 'icon' => 'children.svg'],
             'tl_content' => ['label' => ['Inhaltselemente', 'Inhaltselemente'], 'href' => 'table=tl_content&ptable=tl_project_task', 'icon' => 'articles.svg'],
             'tl_project_task_dependency' => ['label' => ['Abhängigkeiten', 'Abhängigkeiten'], 'href' => 'table=tl_project_task_dependency', 'icon' => 'edit.svg'],
             'copy',
@@ -68,7 +68,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
     ],
     'palettes' => [
         '__selector__' => ['addNotes'],
-        'default'      => '{title_legend},title,alias,priority,status,progress,autoProgress,assigned_to;
+        'default' => '{title_legend},title,alias,priority,status,progress,autoProgress,assigned_to;
                            {task_legend},predecessor,successor,milestone;
                            {date_legend},startDate,endDate;
                            {details_legend},description,addNotes;{publish_legend},published,start,stop',
@@ -133,11 +133,9 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         ],
         'predecessor' => [
             'inputType' => 'select',
-            'foreignKey'=> 'tl_project_task.title',
             'options_callback' => [PredecessorOptionsCallback::class, '__invoke'],
             'eval'      => ['includeBlankOption'=>true, 'multiple' => true, 'chosen'=>true, 'tl_class'=>'w50'],
             'sql' => "text default NULL",
-            'relation'  => ['type' => 'hasMany', 'load' => 'lazy']
         ],
 		'successor' => [
             'inputType' => 'select',
@@ -294,7 +292,7 @@ class tl_project_task extends Backend
             $steps = System::getContainer()->get('doctrine')->getConnection()->fetchAllAssociative(
                 'SELECT plannedHours,progress,status FROM tl_project_task_work WHERE pid=? AND tstamp>0', [$row['id']]
             );
-            $row['progress'] = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::progress($steps, (int) $row['progress']);
+            $row['progress'] = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::progress($steps, (int)$row['progress']);
         }
         $prog = (string) ($row['progress'] ?? '0') . '%';
 
@@ -321,29 +319,12 @@ class tl_project_task extends Backend
 
 	public function saveDependencies(DataContainer $dc)
     {
-        $taskId = $dc->id;
-        $predecessors = StringUtil::deserialize($dc->activeRecord->predecessor, true);
-    	$successors   = StringUtil::deserialize($dc->activeRecord->successor, true);
-
-        $objDb = Database::getInstance();
-
-        // Alte Abhängigkeiten löschen
-        $objDb->prepare("DELETE FROM tl_project_task_dependency WHERE pid=?")
-              ->execute($taskId);
-
-        // Neue Abhängigkeiten speichern
-        foreach ($predecessors as $predId) {
-            $objDb->prepare("INSERT INTO tl_project_task_dependency (pid, predecessor) VALUES (?, ?)")
-                  ->execute($taskId, $predId);
-        }
-
-        foreach ($successors as $succId) {
-            $objDb->prepare("INSERT INTO tl_project_task_dependency (pid, successor) VALUES (?, ?)")
-                  ->execute($taskId, $succId);
-        }
+        (new \Diversworld\ContaoProjectmanagerBundle\DataContainer\Dependencies())->updateTask(
+            (int) $dc->id, $dc->activeRecord->predecessor, $dc->activeRecord->successor
+        );
     }
 }
 
 $GLOBALS['TL_DCA']['tl_project_task']['fields']['autoProgress'] = [
-    'inputType'=>'checkbox', 'sql'=>"char(1) NOT NULL default ''",
+    'inputType' => 'checkbox', 'sql' => "char(1) NOT NULL default ''",
 ];

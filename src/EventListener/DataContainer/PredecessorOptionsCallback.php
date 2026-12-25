@@ -36,7 +36,14 @@ class PredecessorOptionsCallback
             ->execute($projectId, $dc->activeRecord->id);
 
         while ($objTasks->next()) {
-            $tasks[$objTasks->id] = $objTasks->title;
+            $tasks[$objTasks->id] = 'Aufgabe · '.$objTasks->title;
+        }
+
+        $milestones = Database::getInstance()
+            ->prepare('SELECT id, title FROM tl_project_milestone WHERE pid=? AND tstamp>0 ORDER BY milestoneDate, title')
+            ->execute($projectId);
+        while ($milestones->next()) {
+            $tasks['m'.$milestones->id] = 'Meilenstein · '.$milestones->title;
         }
 
         return $tasks;
