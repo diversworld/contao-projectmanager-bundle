@@ -22,8 +22,8 @@ class ProjectGanttModule extends AbstractBackendController
         /** @var Environment $twig */
         $twig = System::getContainer()->get('twig');
 
-        return $twig->render('@DiversworldContaoProjectmanager/be_project_gantt.html.Twig', $data);
-        //return $Twig->render('be_project_gantt.html.Twig.old', $data);
+        return $twig->render('@DiversworldContaoProjectmanager/be_project_gantt.html.twig', $data);
+        //return $Twig->render('be_project_gantt.html.twig.old', $data);
     }
 
     private function buildTemplateData(): array
@@ -88,7 +88,27 @@ class ProjectGanttModule extends AbstractBackendController
             $criticalIds = [];
         }
 
+        $report = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::load($selectedId);
         $ganttTasks = [];
+        $db = System::getContainer()->get('doctrine')->getConnection();
+        foreach ($db->fetchAllAssociative('SELECT id,title,milestoneDate,status FROM tl_project_milestone WHERE pid=? AND tstamp>0 AND milestoneDate>0', [$selectedId]) as $milestone) {
+            $date = date('Y-m-d', (int) $milestone['milestoneDate']);
+            $ganttTasks[] = ['id'=>'m'.$milestone['id'], 'name'=>'◆ '.$milestone['title'], 'start'=>$date, 'end'=>$date,
+                'progress'=>'Erledigt' === $milestone['status'] ? 100 : 0, 'dependencies'=>'', 'custom_class'=>'milestone'];
+        }
+        if (Input::get('steps')) {
+            foreach ($report['tasks'] ?? [] as $parent) {
+                foreach ($parent['steps'] as $step) {
+                    if (!$step['startDate']) {
+                        continue;
+                    }
+                    $ganttTasks[] = ['id'=>'w'.$step['id'], 'name'=>$parent['title'].' › '.$step['title'],
+                        'start'=>date('Y-m-d', (int) $step['startDate']),
+                        'end'=>date('Y-m-d', (int) ($step['endDate'] ?: $step['startDate'])),
+                        'progress'=>$step['progress'], 'dependencies'=>'', 'custom_class'=>'work'];
+                }
+            }
+        }
 
         if ($tasks) {
             foreach ($tasks as $task) {
@@ -130,7 +150,7 @@ class ProjectGanttModule extends AbstractBackendController
                     'name'         => (string) $task->title,
                     'start'        => date('Y-m-d', $start),
                     'end'          => date('Y-m-d', $end),
-                    'progress'     => $isMilestone ? 100 : (int) ($task->progress ?? 0),
+                    'progress'     => $isMilestone ? 100 : (int) ($report['tasks'][$task->id]['progress'] ?? $task->progress ?? 0),
                     'dependencies' => $dependencies,
                     'custom_class' => $isMilestone ? 'milestone' : ($isCritical ? 'critical' : ''),
                 ];
@@ -153,6 +173,8 @@ class ProjectGanttModule extends AbstractBackendController
         });
 
         return [
+            'report' => $report,
+            'steps' => (bool) Input::get('steps'),
             'projects'          => $projects,
             'selectedProjectId' => $selectedId,
             'do'                => $do ?: 'project_gantt',

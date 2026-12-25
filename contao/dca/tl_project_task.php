@@ -23,7 +23,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
     'config' => [
         'dataContainer'    => DC_Table::class,
         'ptable'           => 'tl_project',
-		'ctable'           => ['tl_project_task_dependency','tl_content'],
+		'ctable'           => ['tl_project_task_dependency', 'tl_project_task_work', 'tl_content'],
         'enableVersioning' => true,
 		'onsubmit_callback' => [
 			['tl_project_task', 'saveDependencies']
@@ -56,7 +56,9 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         ],
         'operations' => [
             'edit',
-			'children',
+			'tl_project_task_work' => ['label' => ['Arbeitsschritte', 'Arbeitsschritte'], 'href' => 'table=tl_project_task_work', 'icon' => 'children.svg'],
+            'tl_content' => ['label' => ['Inhaltselemente', 'Inhaltselemente'], 'href' => 'table=tl_content&ptable=tl_project_task', 'icon' => 'articles.svg'],
+            'tl_project_task_dependency' => ['label' => ['Abhängigkeiten', 'Abhängigkeiten'], 'href' => 'table=tl_project_task_dependency', 'icon' => 'edit.svg'],
             'copy',
             'delete',
 			'cut',
@@ -66,7 +68,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
     ],
     'palettes' => [
         '__selector__' => ['addNotes'],
-        'default'      => '{title_legend},title,alias,priority,status,progress,assigned_to;
+        'default'      => '{title_legend},title,alias,priority,status,progress,autoProgress,assigned_to;
                            {task_legend},predecessor,successor,milestone;
                            {date_legend},startDate,endDate;
                            {details_legend},description,addNotes;{publish_legend},published,start,stop',
@@ -109,7 +111,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
             'search'    => true,
             'filter'    => true,
             'sorting'   => true,
-            'save_callback' => [StartDateSaveCallback::class, '__invoke'],
+
 			'eval'      => ['rgxp'=>'datim','datepicker'=>true, 'tl_class'=>'w50'],
 			'sql'       => "varchar(10) NOT NULL default ''"
 		],
@@ -288,6 +290,12 @@ class tl_project_task extends Backend
     public function listTask(array $row): string
     {
         $prio = ucfirst($row['priority'] ?? '');
+        if (!empty($row['autoProgress'])) {
+            $steps = System::getContainer()->get('doctrine')->getConnection()->fetchAllAssociative(
+                'SELECT plannedHours,progress,status FROM tl_project_task_work WHERE pid=? AND tstamp>0', [$row['id']]
+            );
+            $row['progress'] = \Diversworld\ContaoProjectmanagerBundle\ProjectReport::progress($steps, (int) $row['progress']);
+        }
         $prog = (string) ($row['progress'] ?? '0') . '%';
 
         $dates = [];
@@ -335,3 +343,7 @@ class tl_project_task extends Backend
         }
     }
 }
+
+$GLOBALS['TL_DCA']['tl_project_task']['fields']['autoProgress'] = [
+    'inputType'=>'checkbox', 'sql'=>"char(1) NOT NULL default ''",
+];

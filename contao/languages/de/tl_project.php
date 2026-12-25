@@ -57,3 +57,13 @@ $GLOBALS['TL_LANG']['tl_project']['secondoption'] = "Zweite Option";
  */
 $GLOBALS['TL_LANG']['tl_project']['ganttButton'] = ['Gantt-Diagramm', 'Das Gantt-Diagramm für das aktuelle Projekt anzeigen.'];
 
+
+$GLOBALS['TL_LANG']['tl_project']['projectNumber'] = ['Projektnummer', ''];
+$GLOBALS['TL_LANG']['tl_project']['leader'] = ['Projektleitung', ''];
+$GLOBALS['TL_LANG']['tl_project']['deputy'] = ['Stellvertretung', ''];
+$GLOBALS['TL_LANG']['tl_project']['plannedHours'] = ['Geplante Stunden', ''];
+$GLOBALS['TL_LANG']['tl_project']['budget'] = ['Projektbudget', ''];
+$GLOBALS['TL_LANG']['tl_project']['hourlyRate'] = ['Stundensatz', ''];
+$GLOBALS['TL_LANG']['tl_project']['currency'] = ['Währung', ''];
+$GLOBALS['TL_LANG']['tl_project']['projectStatus'] = ['Projektstatus', ''];
+$GLOBALS['TL_LANG']['tl_project']['management_legend'] = 'Projektmanagement';

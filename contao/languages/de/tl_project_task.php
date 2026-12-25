@@ -73,3 +73,5 @@ $GLOBALS['TL_LANG']['tl_project_task']['taskPriority'] = [
  * Buttons
  */
 $GLOBALS['TL_LANG']['tl_project_task']['customButton'] = "Custom Routine starten";
+
+$GLOBALS['TL_LANG']['tl_project_task']['autoProgress'] = ['Fortschritt aus Arbeitsschritten berechnen', ''];

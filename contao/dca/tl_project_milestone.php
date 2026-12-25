@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 use Contao\Backend;
+use Contao\Database;
+use Contao\System;
+use Contao\Input;
+use Contao\StringUtil;
 use Contao\DataContainer;
 use Contao\DC_Table;
 use \Diversworld\ContaoProjectmanagerBundle\EventListener\DataContainer\MilestoneCompletionChecker;
@@ -108,7 +112,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'sorting' => true,
             'options' => &$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'],
             'reference' => &$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'],
-            'save_callback' => [MilestoneCompletionChecker::class, 'checkCompletion'],
+
             'eval' => ['includeBlankOption' => true, 'submitOnChange' => false, 'chosen' => true, 'mandatory' => false, 'tl_class' => 'w25'],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
@@ -137,6 +141,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
         'tasks' => [
             'label'     => ['Aufgaben', 'Wählen Sie die zugehörigen Aufgaben.'],
             'inputType' => 'checkboxWizard',
+            'options_callback' => [tl_project_milestone::class, 'getTaskOptionsForProject'],
             'eval'      => ['multiple' => true, 'tl_class' => 'clr'],
             'relation'  => [
                 'type'            => 'hasMany',
@@ -151,6 +156,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'save_callback' => [['tl_project_milestone', 'saveTasksToPivot']],
             'sql' => "blob NULL",
         ],
+        'description' => ['inputType'=>'textarea','sql'=>'text NULL'],
         'addNotes' => [
             'exclude'   => true,
             'inputType' => 'checkbox',
@@ -286,7 +292,7 @@ class tl_project_milestone extends Backend
      */
     public function saveTasksToPivot($value, DataContainer $dc): string
     {
-        $value = StringUtil::deserialize($value, true);
+        $value = array_intersect(StringUtil::deserialize($value, true), array_keys($this->getTaskOptionsForProject($dc)));
 
         if ($dc->id) {
             // Bestehende Einträge löschen

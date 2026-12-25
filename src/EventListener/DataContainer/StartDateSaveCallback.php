@@ -12,7 +12,7 @@ class StartDateSaveCallback
     {
         $isMilestone = (string) ($dc->activeRecord->milestone ?? '') === '1';
 
-        // Show an error if tl_content.text contains "foobar"
+        // Ein Meilenstein hat keine Dauer.
         if ($isMilestone) {
             $start = (string) ($dc->activeRecord->startDate ?? '');
             if ($start !== '') {
@@ -20,6 +20,6 @@ class StartDateSaveCallback
             }
         }
         // Return the processed value
-        return $value;
+        return (new \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning())->endDate($value, $dc);
     }
 }

@@ -16,7 +16,7 @@ class MilestoneCompletionChecker
     public function canCompleteMilestone($milestoneId): bool
     {
         $dependencies = MilestoneDependencyModel::findBy('milestone_id', $milestoneId);
-        foreach ($dependencies as $dependency) {
+        foreach ($dependencies ?? [] as $dependency) {
             $dependentMilestone = MilestoneModel::findByPk($dependency->depends_on_id);
             if ($dependentMilestone && $dependentMilestone->status !== 'Erledigt') {
                 return false;
@@ -33,7 +33,7 @@ class MilestoneCompletionChecker
         }
 
         $milestoneTasks = MilestoneTaskModel::findBy('task_id', $taskId);
-        foreach ($milestoneTasks as $milestoneTask) {
+        foreach ($milestoneTasks ?? [] as $milestoneTask) {
             $milestone = MilestoneModel::findByPk($milestoneTask->milestone_id);
 
             // Fortschritt berechnen
@@ -62,7 +62,7 @@ class MilestoneCompletionChecker
         $completedProgress = 0.0; // Der gesamte Fortschritt (als Summe der Prozente)
 
         // Durchlaufe alle Aufgaben dieses Meilensteins
-        foreach ($milestoneTasks as $milestoneTask) {
+        foreach ($milestoneTasks ?? [] as $milestoneTask) {
             $task = TaskModel::findByPk($milestoneTask->task_id);
 
             if ($task) {
