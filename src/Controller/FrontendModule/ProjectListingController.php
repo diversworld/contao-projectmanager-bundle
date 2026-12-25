@@ -33,6 +33,6 @@ class ProjectListingController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
-        return $this->workspace->render($template, 'pm_mod_'.$model->id);
+        return $this->workspace->render($template, 'pm_mod_' . $model->id);
     }
 }

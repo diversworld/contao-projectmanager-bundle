@@ -6,7 +6,7 @@ use Diversworld\ContaoProjectmanagerBundle\DataContainer\Dependencies;
 // contao/dca/tl_project_task_dependency.php
 $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
     'config' => [
-        'dataContainer'    => DC_Table::class,
+        'dataContainer' => DC_Table::class,
         'onsubmit_callback' => [[Dependencies::class, 'save']],
         'ondelete_callback' => [[Dependencies::class, 'delete']],
         'ptable'           => 'tl_project_task', // gehört zu einer Aufgabe
@@ -26,7 +26,7 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
             'fields'       => ['sorting'],
             'headerFields' => ['title'], // zeigt Aufgabenname im Header
             'panelLayout'  => 'filter;search,limit',
-			'child_record_callback' => [Dependencies::class, 'label'],
+            'child_record_callback' => [Dependencies::class, 'label'],
         ],
         'operations' => [
             'edit', 'delete', 'show',
@@ -52,12 +52,12 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
     ],
 ];
 
-foreach (['predecessor'=>'Aufgabe als Vorgänger', 'milestonePredecessor'=>'Meilenstein als Vorgänger', 'successor'=>'Nachfolger'] as $field=>$label) {
+foreach (['predecessor' => 'Aufgabe als Vorgänger', 'milestonePredecessor' => 'Meilenstein als Vorgänger', 'successor' => 'Nachfolger'] as $field => $label) {
     $GLOBALS['TL_DCA']['tl_project_task_dependency']['fields'][$field] = [
-        'label'=>[$label, ''],
-        'inputType'=>'select',
-        'options_callback'=>[Dependencies::class, 'options'],
-        'eval'=>['includeBlankOption'=>true,'chosen'=>true,'tl_class'=>'w50'],
-        'sql'=>'int unsigned NOT NULL default 0',
+        'label' => [$label, ''],
+        'inputType' => 'select',
+        'options_callback' => [Dependencies::class, 'options'],
+        'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+        'sql' => 'int unsigned NOT NULL default 0',
     ];
 }

@@ -320,7 +320,7 @@ class tl_project_task extends Backend
 	public function saveDependencies(DataContainer $dc)
     {
         (new \Diversworld\ContaoProjectmanagerBundle\DataContainer\Dependencies())->updateTask(
-            (int) $dc->id, $dc->activeRecord->predecessor, $dc->activeRecord->successor
+            (int)$dc->id, $dc->activeRecord->predecessor, $dc->activeRecord->successor
         );
     }
 }

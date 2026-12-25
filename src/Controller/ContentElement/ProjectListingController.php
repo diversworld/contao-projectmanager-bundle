@@ -34,6 +34,6 @@ class ProjectListingController extends AbstractContentElementController
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
         $template->text = $model->text;
-        return $this->workspace->render($template, 'pm_ce_'.$model->id);
+        return $this->workspace->render($template, 'pm_ce_' . $model->id);
     }
 }

@@ -17,28 +17,29 @@ final class MemberWorkspace
 {
     public function __construct(
         private readonly MemberProjects $projects,
-        private readonly Security $security,
+        private readonly Security    $security,
         private readonly RequestStack $requests,
         private readonly ContaoCsrfTokenManager $csrf,
         private readonly Environment $twig,
-    ) {
+    )
+    {
     }
 
     public function render(FragmentTemplate $template, string $instance): Response
     {
         $request = $this->requests->getMainRequest();
         $user = $this->security->getUser();
-        $data = ['instance'=>$instance, 'loggedIn'=>false, 'projects'=>[], 'error'=>'', 'saved'=>false];
+        $data = ['instance' => $instance, 'loggedIn' => false, 'projects' => [], 'error' => '', 'saved' => false];
         if ($user instanceof FrontendUser && $user->id && $request && $this->security->isGranted('ROLE_MEMBER')) {
-            $member = (int) $user->id;
+            $member = (int)$user->id;
             $session = $request->getSession();
-            $key = 'project_listing.'.$instance.'.'.$member;
+            $key = 'project_listing.' . $instance . '.' . $member;
             $nonce = $session->get($key);
             $post = $request->request;
             if ($request->isMethod('POST') && $post->get('FORM_SUBMIT') === $instance) {
                 try {
-                    if (!$nonce || !hash_equals($nonce, (string) $post->get('booking'))
-                        || !$this->csrf->isTokenValid(new CsrfToken('project_booking', (string) $post->get('project_token')))) {
+                    if (!$nonce || !hash_equals($nonce, (string)$post->get('booking'))
+                        || !$this->csrf->isTokenValid(new CsrfToken('project_booking', (string)$post->get('project_token')))) {
                         throw new \DomainException('Das Formular ist abgelaufen oder wurde bereits gespeichert. Bitte die Buchungen prüfen.');
                     }
                     $this->projects->book($member, array_filter($post->all(), 'is_string'));

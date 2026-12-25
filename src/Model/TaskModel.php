@@ -46,7 +46,7 @@ class TaskModel extends Model
         }
         $db = \Contao\System::getContainer()->get('doctrine')->getConnection();
         foreach ($db->fetchFirstColumn('SELECT m.id FROM tl_project_task_dependency d JOIN tl_project_milestone m ON m.id=d.milestonePredecessor WHERE d.pid=? AND m.pid=? AND m.tstamp>0 AND m.milestoneDate>0', [$this->id, $this->pid]) as $id) {
-            $deps[] = 'm'.$id;
+            $deps[] = 'm' . $id;
         }
         return array_values(array_unique($deps));
     }
@@ -60,13 +60,13 @@ class TaskModel extends Model
             return 0;
         }
         $visited[$this->id] = true;
-        $duration = max(1, (int) ceil(((int) $this->endDate - (int) $this->startDate) / 86400)); // Dauer in Tagen
+        $duration = max(1, (int)ceil(((int)$this->endDate - (int)$this->startDate) / 86400)); // Dauer in Tagen
         $maxPredecessorDuration = 0;
 
         $predecessors = \Contao\StringUtil::deserialize($this->predecessor, true);
 
         foreach ($predecessors as $pid) {
-            if (!ctype_digit((string) $pid)) {
+            if (!ctype_digit((string)$pid)) {
                 continue;
             }
             $task = self::findByPk($pid);

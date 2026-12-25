@@ -1,102 +1,299 @@
 <section class="pm-board" id="{{ instance }}">
-<style>
-.pm-board{--ink:#163446;--teal:#00695f;--line:#d4e2e5;color:var(--ink);font:normal 1rem/1.5 system-ui,sans-serif;container-type:inline-size;text-align:left}
-.pm-board *{box-sizing:border-box}
-.pm-board article{background:#fff;border:1px solid var(--line);border-radius:16px;margin:1rem 0 2rem;overflow:hidden}
-.pm-board header{background:#12384b;color:white;padding:1.4rem;display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap}
-.pm-board h3,.pm-board h4{margin:0;color:inherit;font:600 1.25rem/1.35 system-ui}
-.pm-board header small{color:#ade5dc}
-.pm-board .pm-kpi{font-size:1.8rem;font-weight:650;line-height:1.2}
-.pm-board .pm-chart{overflow:auto;padding:1rem;background:#f2f7f8}
-.pm-board .pm-row{display:grid;grid-template-columns:35% 1fr;gap:1rem;align-items:center;min-width:32rem;padding:.42rem 0}
-.pm-board .pm-row a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.pm-board .pm-track{background:repeating-linear-gradient(90deg,#d0dfe3 0 1px,transparent 1px 25%);position:relative;height:1.4rem}
-.pm-board .pm-bar{position:absolute;background:#aedbd5;border-radius:4px;min-width:5px;height:100%;overflow:hidden}
-.pm-board .pm-bar i{display:block;background:var(--teal);height:100%}
-.pm-board .pm-axis,.pm-board summary{display:flex;justify-content:space-between;gap:.6rem;align-items:center}
-.pm-board summary{cursor:pointer;padding:1rem;font-weight:600;flex-wrap:wrap}
-.pm-board summary:before{content:'+'}
-.pm-board details[open]>summary:before{content:'−'}
-.pm-board summary b{flex:1;min-width:9rem;overflow-wrap:anywhere}
-.pm-board details{border-top:1px solid var(--line)}
-.pm-board .pm-inner{padding:0 1rem 1rem;overflow-wrap:anywhere}
-.pm-board .pm-step{border-left:3px solid var(--teal);padding:0 1rem;margin:1rem 0}
-.pm-board .pm-note{background:#e5f6ee;padding:1rem}
-.pm-board .pm-error{background:#ffeddf;color:#853313;padding:1rem}
-.pm-board form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.8rem;background:#f2f7f8;padding:1rem;border-radius:10px;margin:1rem 0}
-.pm-board label{display:block;font-size:.92rem;font-weight:600}
-.pm-board input:not([type=checkbox]),.pm-board textarea{display:block;width:100%;border:1px solid #869da6;border-radius:5px;background:white;color:var(--ink);padding:.55rem;font:inherit}
-.pm-board .pm-full{grid-column:1/-1}
-.pm-board button{cursor:pointer;border:0;border-radius:6px;background:var(--teal);color:white;padding:.75rem 1rem;font:600 1rem system-ui;justify-self:start}
-.pm-board .pm-log{padding:.65rem 0;border-top:1px solid var(--line);white-space:pre-line}
-.pm-board :focus-visible{outline:3px solid #ca7514;outline-offset:3px}
-</style>
-{% if not loggedIn %}
-<p>Bitte anmelden, um deine Projekte und Aufgaben zu sehen.</p>
-{% else %}
-{% if saved %}<p class="pm-note" role="status">Arbeitsbericht und Fortschritt gespeichert.</p>{% endif %}
-{% if error %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
-{% for project in projects %}
-<article>
-    <header>
-        <div><small>{{ project.status|default('Projekt') }} · {{ project.tasks|length }} Aufgaben</small><h3>{{ project.title }}</h3></div>
-        <div><div class="pm-kpi">{{ project.progress }} %</div><small>Sichtbare Aufgaben · {{ project.hours|number_format(2, ',', '.') }} h von dir</small></div>
-    </header>
-    {% if project.from %}
-    {% set span = project.to - project.from + 86400 %}
-    <div class="pm-chart" tabindex="0" role="region" aria-label="Gantt-Diagramm">
-        <div class="pm-row"><strong>Zeitplan</strong><small class="pm-axis"><span>{{ project.from|date('d.m.Y') }}</span><span>{{ project.to|date('d.m.Y') }}</span></small></div>
-        {% for task in project.tasks %}
-        <div class="pm-row">
-            <a href="#{{ instance }}-{{ task.id }}">{{ task.title }} · {{ task.progress }} %</a>
-            {% set start = task.startDate ?: task.endDate %}
-            {% if start %}
-            {% set end = task.endDate ?: start %}
-            <div class="pm-track" title="{{ start|date('d.m.Y') }} – {{ end|date('d.m.Y') }}">
-                <span class="pm-bar" style="left:{{ (start-project.from)*100/span }}%;width:{{ max(86400,end-start+86400)*100/span }}%"><i style="width:{{ task.progress }}%"></i></span>
-            </div>
-            {% else %}<small>Ohne Termin</small>{% endif %}
-        </div>
-        {% endfor %}
-        <small>Dunkelgrün zeigt den erledigten Anteil im geplanten Zeitraum.</small>
-    </div>
-    {% endif %}
-    {% for task in project.tasks %}
-    <details id="{{ instance }}-{{ task.id }}" {{ project.tasks|length == 1 ? 'open' : '' }}>
-        <summary><b>{{ task.title }}</b><small>{% if task.startDate %}ab {{ task.startDate|date('d.m.Y') }} {% endif %}{% if task.endDate %}bis {{ task.endDate|date('d.m.Y') }}{% endif %}</small> {{ task.progress }} %</summary>
-        <div class="pm-inner">
-        {% if task.description %}<p>{{ task.description|striptags }}</p>{% endif %}
-        {% for step in task.steps %}
-        <div class="pm-step">
-            <h4>{{ step.title }} · {{ step.progress }} %</h4>
-            <small>{{ step.status }} · {{ step.hours|number_format(2, ',', '.') }} h von dir · {{ step.plannedHours|number_format(2, ',', '.') }} h geplant</small>
-            {% if step.description %}<p>{{ step.description|striptags }}</p>{% endif %}
-            {% if step.instructions %}<p><strong>Arbeitsanweisung</strong><br>{{ step.instructions|striptags }}</p>{% endif %}
-            {% if step.editable %}
-            <form method="post" action="#{{ instance }}">
-                {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, step:step.id, previous:step.progress, oldTotal:task.progress} %}
-                <input type="hidden" name="{{ name }}" value="{{ value }}">
+    <style>
+        .pm-board {
+            --ink: #163446;
+            --teal: #00695f;
+            --line: #d4e2e5;
+            color: var(--ink);
+            font: normal 1rem/1.5 system-ui, sans-serif;
+            container-type: inline-size;
+            text-align: left
+        }
+
+        .pm-board * {
+            box-sizing: border-box
+        }
+
+        .pm-board article {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            margin: 1rem 0 2rem;
+            overflow: hidden
+        }
+
+        .pm-board header {
+            background: #12384b;
+            color: white;
+            padding: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: space-between;
+            flex-wrap: wrap
+        }
+
+        .pm-board h3, .pm-board h4 {
+            margin: 0;
+            color: inherit;
+            font: 600 1.25rem/1.35 system-ui
+        }
+
+        .pm-board header small {
+            color: #ade5dc
+        }
+
+        .pm-board .pm-kpi {
+            font-size: 1.8rem;
+            font-weight: 650;
+            line-height: 1.2
+        }
+
+        .pm-board .pm-chart {
+            overflow: auto;
+            padding: 1rem;
+            background: #f2f7f8
+        }
+
+        .pm-board .pm-row {
+            display: grid;
+            grid-template-columns:35% 1fr;
+            gap: 1rem;
+            align-items: center;
+            min-width: 32rem;
+            padding: .42rem 0
+        }
+
+        .pm-board .pm-row a {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            overflow-wrap: anywhere
+        }
+
+        .pm-board .pm-track {
+            background: repeating-linear-gradient(90deg, #d0dfe3 0 1px, transparent 1px 25%);
+            position: relative;
+            height: 1.4rem
+        }
+
+        .pm-board .pm-bar {
+            position: absolute;
+            background: #aedbd5;
+            border-radius: 4px;
+            min-width: 5px;
+            height: 100%;
+            overflow: hidden
+        }
+
+        .pm-board .pm-bar i {
+            display: block;
+            background: var(--teal);
+            height: 100%
+        }
+
+        .pm-board .pm-axis, .pm-board summary {
+            display: flex;
+            justify-content: space-between;
+            gap: .6rem;
+            align-items: center
+        }
+
+        .pm-board summary {
+            cursor: pointer;
+            padding: 1rem;
+            font-weight: 600;
+            flex-wrap: wrap
+        }
+
+        .pm-board summary:before {
+            content: '+'
+        }
+
+        .pm-board details[open] > summary:before {
+            content: '−'
+        }
+
+        .pm-board summary b {
+            flex: 1;
+            min-width: 9rem;
+            overflow-wrap: anywhere
+        }
+
+        .pm-board details {
+            border-top: 1px solid var(--line)
+        }
+
+        .pm-board .pm-inner {
+            padding: 0 1rem 1rem;
+            overflow-wrap: anywhere
+        }
+
+        .pm-board .pm-step {
+            border-left: 3px solid var(--teal);
+            padding: 0 1rem;
+            margin: 1rem 0
+        }
+
+        .pm-board .pm-note {
+            background: #e5f6ee;
+            padding: 1rem
+        }
+
+        .pm-board .pm-error {
+            background: #ffeddf;
+            color: #853313;
+            padding: 1rem
+        }
+
+        .pm-board form {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+            gap: .8rem;
+            background: #f2f7f8;
+            padding: 1rem;
+            border-radius: 10px;
+            margin: 1rem 0
+        }
+
+        .pm-board label {
+            display: block;
+            font-size: .92rem;
+            font-weight: 600
+        }
+
+        .pm-board input:not([type=checkbox]), .pm-board textarea {
+            display: block;
+            width: 100%;
+            border: 1px solid #869da6;
+            border-radius: 5px;
+            background: white;
+            color: var(--ink);
+            padding: .55rem;
+            font: inherit
+        }
+
+        .pm-board .pm-full {
+            grid-column: 1/-1
+        }
+
+        .pm-board button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 6px;
+            background: var(--teal);
+            color: white;
+            padding: .75rem 1rem;
+            font: 600 1rem system-ui;
+            justify-self: start
+        }
+
+        .pm-board .pm-log {
+            padding: .65rem 0;
+            border-top: 1px solid var(--line);
+            white-space: pre-line
+        }
+
+        .pm-board :focus-visible {
+            outline: 3px solid #ca7514;
+            outline-offset: 3px
+        }
+    </style>
+    {% if not loggedIn %}
+        <p>Bitte anmelden, um deine Projekte und Aufgaben zu sehen.</p>
+    {% else %}
+        {% if saved %}<p class="pm-note" role="status">Arbeitsbericht und Fortschritt gespeichert.</p>{% endif %}
+        {% if error %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
+        {% for project in projects %}
+            <article>
+                <header>
+                    <div><small>{{ project.status|default('Projekt') }} · {{ project.tasks|length }} Aufgaben</small>
+                        <h3>{{ project.title }}</h3></div>
+                    <div>
+                        <div class="pm-kpi">{{ project.progress }} %</div>
+                        <small>Sichtbare Aufgaben · {{ project.hours|number_format(2, ',', '.') }} h von dir</small>
+                    </div>
+                </header>
+                {% if project.from %}
+                    {% set span = project.to - project.from + 86400 %}
+                    <div class="pm-chart" tabindex="0" role="region" aria-label="Gantt-Diagramm">
+                        <div class="pm-row"><strong>Zeitplan</strong><small
+                                class="pm-axis"><span>{{ project.from|date('d.m.Y') }}</span><span>{{ project.to|date('d.m.Y') }}</span></small>
+                        </div>
+                        {% for task in project.tasks %}
+                            <div class="pm-row">
+                                <a href="#{{ instance }}-{{ task.id }}">{{ task.title }} · {{ task.progress }} %</a>
+                                {% set start = task.startDate ?: task.endDate %}
+                                {% if start %}
+                                    {% set end = task.endDate ?: start %}
+                                    <div class="pm-track" title="{{ start|date('d.m.Y') }} – {{ end|date('d.m.Y') }}">
+                                        <span class="pm-bar"
+                                              style="left:{{ (start-project.from)*100/span }}%;width:{{ max(86400,end-start+86400)*100/span }}%"><i
+                                                style="width:{{ task.progress }}%"></i></span>
+                                    </div>
+                                {% else %}<small>Ohne Termin</small>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <small>Dunkelgrün zeigt den erledigten Anteil im geplanten Zeitraum.</small>
+                    </div>
+                {% endif %}
+                {% for task in project.tasks %}
+                    <details id="{{ instance }}-{{ task.id }}" {{ project.tasks|length == 1 ? 'open' : '' }}>
+                        <summary>
+                            <b>{{ task.title }}</b><small>{% if task.startDate %}ab {{ task.startDate|date('d.m.Y') }} {% endif %}{% if task.endDate %}bis {{ task.endDate|date('d.m.Y') }}{% endif %}</small> {{ task.progress }}
+                            %
+                        </summary>
+                        <div class="pm-inner">
+                            {% if task.description %}<p>{{ task.description|striptags }}</p>{% endif %}
+                            {% for step in task.steps %}
+                                <div class="pm-step">
+                                    <h4>{{ step.title }} · {{ step.progress }} %</h4>
+                                    <small>{{ step.status }} · {{ step.hours|number_format(2, ',', '.') }} h von dir
+                                        · {{ step.plannedHours|number_format(2, ',', '.') }} h geplant</small>
+                                    {% if step.description %}<p>{{ step.description|striptags }}</p>{% endif %}
+                                    {% if step.instructions %}<p><strong>Arbeitsanweisung</strong>
+                                        <br>{{ step.instructions|striptags }}</p>{% endif %}
+                                    {% if step.editable %}
+                                        <form method="post" action="#{{ instance }}">
+                                            {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, step:step.id, previous:step.progress, oldTotal:task.progress} %}
+                                                <input type="hidden" name="{{ name }}" value="{{ value }}">
+                                            {% endfor %}
+                                            <label>Datum<input type="date" name="day" required
+                                                               max="{{ 'now'|date('Y-m-d') }}"
+                                                               value="{{ 'now'|date('Y-m-d') }}"></label>
+                                            <label>Stunden<input name="hours" inputmode="decimal" required
+                                                                 placeholder="z. B. 1,5"></label>
+                                            <label>Arbeitsschritt (%)<input type="number" min="0" max="100" required
+                                                                            name="progress" value="{{ step.progress }}"></label>
+                                            {% if task.manual %}<label>Gesamte Aufgabe (%)<input type="number" min="0"
+                                                                                                 max="100" required
+                                                                                                 name="total"
+                                                                                                 value="{{ task.progress }}">
+                                                </label>{% endif %}
+                                            <label class="pm-full">Was hast du erledigt?<textarea name="note" required
+                                                                                                  maxlength="2000"
+                                                                                                  rows="3"></textarea></label>
+                                            <label class="pm-full"><input type="checkbox" name="blocked"
+                                                                          value="1" {{ step.status == 'Blockiert' ? 'checked' : '' }}>
+                                                Arbeitsschritt blockiert</label>
+                                            <button class="pm-full" type="submit">Arbeit speichern</button>
+                                        </form>
+                                    {% endif %}
+                                    {% if step.entries %}
+                                        <details>
+                                            <summary>Meine Buchungen ({{ step.entries|length }})</summary>
+                                            {% for entry in step.entries %}
+                                                <div class="pm-log"><strong>{{ entry.workDate|date('d.m.Y') }}
+                                                · {{ entry.hours|number_format(2, ',', '.') }} h</strong>
+                                                <br>{{ entry.notes }}</div>{% endfor %}
+                                        </details>
+                                    {% endif %}
+                                </div>
+                            {% else %}<p>Keine Arbeitsschritte erfasst.</p>{% endfor %}
+                        </div>
+                    </details>
                 {% endfor %}
-                <label>Datum<input type="date" name="day" required max="{{ 'now'|date('Y-m-d') }}" value="{{ 'now'|date('Y-m-d') }}"></label>
-                <label>Stunden<input name="hours" inputmode="decimal" required placeholder="z. B. 1,5"></label>
-                <label>Arbeitsschritt (%)<input type="number" min="0" max="100" required name="progress" value="{{ step.progress }}"></label>
-                {% if task.manual %}<label>Gesamte Aufgabe (%)<input type="number" min="0" max="100" required name="total" value="{{ task.progress }}"></label>{% endif %}
-                <label class="pm-full">Was hast du erledigt?<textarea name="note" required maxlength="2000" rows="3"></textarea></label>
-                <label class="pm-full"><input type="checkbox" name="blocked" value="1" {{ step.status == 'Blockiert' ? 'checked' : '' }}> Arbeitsschritt blockiert</label>
-                <button class="pm-full" type="submit">Arbeit speichern</button>
-            </form>
-            {% endif %}
-            {% if step.entries %}
-            <details><summary>Meine Buchungen ({{ step.entries|length }})</summary>
-                {% for entry in step.entries %}<div class="pm-log"><strong>{{ entry.workDate|date('d.m.Y') }} · {{ entry.hours|number_format(2, ',', '.') }} h</strong><br>{{ entry.notes }}</div>{% endfor %}
-            </details>
-            {% endif %}
-        </div>
-        {% else %}<p>Keine Arbeitsschritte erfasst.</p>{% endfor %}
-        </div>
-    </details>
-    {% endfor %}
-</article>
-{% else %}<p>Für dich sind aktuell keine veröffentlichten Aufgaben vorhanden.</p>{% endfor %}
-{% endif %}
+            </article>
+        {% else %}<p>Für dich sind aktuell keine veröffentlichten Aufgaben vorhanden.</p>{% endfor %}
+    {% endif %}
 </section>
