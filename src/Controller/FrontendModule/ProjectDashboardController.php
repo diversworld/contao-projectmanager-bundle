@@ -22,7 +22,7 @@ use Diversworld\ContaoProjectmanagerBundle\MemberWorkspace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-#[AsFrontendModule(type: 'project_dashboard', category: 'project_modules', template: 'mod_project_dashboard')]
+#[AsFrontendModule(type: 'project_dashboard', category: 'project_modules', template: 'frontend_module/project_dashboard')]
 class ProjectDashboardController extends AbstractFrontendModuleController
 {
     public const TYPE = 'project_dashboard';

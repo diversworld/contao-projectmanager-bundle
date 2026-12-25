@@ -73,7 +73,8 @@ final class MemberWorkspace
             }
         }
 
-        $template->workspace = $this->twig->render('@DiversworldContaoProjectmanager/member_projects.html.twig', $data);
+        $template->set('searchable', false);
+        $template->set('workspace', $this->twig->render('@DiversworldContaoProjectmanager/member_projects.html.twig', $data));
         $response = $template->getResponse();
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

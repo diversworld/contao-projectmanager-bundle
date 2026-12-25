@@ -22,7 +22,7 @@ use Diversworld\ContaoProjectmanagerBundle\MemberWorkspace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-#[AsContentElement(category: 'project_elements', template: 'ce_project_listing')]
+#[AsContentElement(category: 'project_elements', template: 'content_element/project_listing')]
 class ProjectListingController extends AbstractContentElementController
 {
     public const TYPE = 'project_listing';
@@ -33,7 +33,7 @@ class ProjectListingController extends AbstractContentElementController
 
     protected function getResponse(FragmentTemplate $template, ContentModel $model, Request $request): Response
     {
-        $template->text = $model->text;
+        $template->set('text', $model->text);
         return $this->workspace->render($template, 'pm_ce_' . $model->id);
     }
 }

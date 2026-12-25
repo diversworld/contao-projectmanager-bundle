@@ -22,7 +22,7 @@ use Diversworld\ContaoProjectmanagerBundle\MemberWorkspace;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-#[AsFrontendModule(category: 'project_modules', template: 'mod_project_listing')]
+#[AsFrontendModule(category: 'project_modules', template: 'frontend_module/project_listing')]
 class ProjectListingController extends AbstractFrontendModuleController
 {
     public const TYPE = 'project_listing';
