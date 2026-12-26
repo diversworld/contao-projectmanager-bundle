@@ -31,17 +31,17 @@ final class ScheduleModule
         $container = System::getContainer();
         $db = $container->get('doctrine')->getConnection();
         $request = $container->get('request_stack')->getCurrentRequest();
-        $id = (int) Input::get('id');
+        $id = (int)Input::get('id');
         $csrf = $container->get('contao.csrf.token_manager');
-        $scope = 'project_schedule_'.$id;
+        $scope = 'project_schedule_' . $id;
         $posted = $request->isMethod('POST') && $scope === $request->request->get('FORM_SUBMIT');
         $post = $request->request;
-        if ('tl_project' !== $dc->table || $id <= 0 || ($posted && !$csrf->isTokenValid(new CsrfToken($scope, (string) $post->get('schedule_token'))))) {
+        if ('tl_project' !== $dc->table || $id <= 0 || ($posted && !$csrf->isTokenValid(new CsrfToken($scope, (string)$post->get('schedule_token'))))) {
             throw new AccessDeniedException();
         }
 
-        $direction = $posted ? (string) $post->get('direction') : 'start';
-        $method = $posted ? (string) $post->get('method') : 'shift';
+        $direction = $posted ? (string)$post->get('direction') : 'start';
+        $method = $posted ? (string)$post->get('method') : 'shift';
         $apply = $posted && 'apply' === $post->get('operation');
         $error = '';
         $preview = [];
@@ -55,11 +55,11 @@ final class ScheduleModule
             [$nodes, $edges] = $this->load($db, $id, $apply);
             $project = $nodes['p'];
             $this->checkAccess('tl_project', $project, []);
-            $date = $posted ? (string) $post->get('anchor') : '';
+            $date = $posted ? (string)$post->get('anchor') : '';
             if ($posted) {
                 $dates = (new ProjectSchedule())->calculate($nodes, $edges, $direction, $method, $date);
                 $revision = hash('sha256', serialize([$nodes, $edges, $dates, $direction, $method, $date]));
-                if ($apply && !hash_equals($revision, (string) $post->get('revision'))) {
+                if ($apply && !hash_equals($revision, (string)$post->get('revision'))) {
                     throw new DomainException('Plan oder Eingaben wurden geändert. Bitte eine neue Vorschau erstellen.');
                 }
 
@@ -69,12 +69,12 @@ final class ScheduleModule
                     $this->checkAccess($table, $row, $values);
                     $changes = array_diff_assoc($values, $row);
                     $preview[] = [
-                        'kind' => ['p'=>'Projekt', 't'=>'Aufgabe', 'w'=>'Arbeitsschritt', 'm'=>'Meilenstein'][$key[0]],
+                        'kind' => ['p' => 'Projekt', 't' => 'Aufgabe', 'w' => 'Arbeitsschritt', 'm' => 'Meilenstein'][$key[0]],
                         'title' => $row['title'], 'old' => $this->period($row), 'new' => $this->period($values + $row),
-                        'changed' => (bool) $changes,
+                        'changed' => (bool)$changes,
                     ];
                     if ($apply && $changes) {
-                        $versions = new Versions($table, (int) $row['id']);
+                        $versions = new Versions($table, (int)$row['id']);
                         $versions->initialize();
                         $db->update($table, $changes + ['tstamp' => time()], ['id' => $row['id']]);
                         $versions->create();
@@ -97,19 +97,19 @@ final class ScheduleModule
             'scope' => $scope, 'action' => $request->getUri(), 'requestToken' => $csrf->getDefaultTokenValue(),
             'token' => $csrf->getToken($scope)->getValue(), 'error' => $error, 'saved' => $saved,
             'preview' => $preview, 'revision' => $revision,
-            'back' => $container->get('router')->generate('contao_backend', ['do'=>'project_collection']),
+            'back' => $container->get('router')->generate('contao_backend', ['do' => 'project_collection']),
         ]);
     }
 
     private function checkAccess(string $table, array $row, array $values): void
     {
         $auth = System::getContainer()->get('security.helper');
-        if (!$auth->isGranted(ContaoCorePermissions::DC_PREFIX.$table, new UpdateAction($table, $row, $values))) {
+        if (!$auth->isGranted(ContaoCorePermissions::DC_PREFIX . $table, new UpdateAction($table, $row, $values))) {
             throw new AccessDeniedException();
         }
         foreach (array_keys($values) as $field) {
             if (DataContainer::isFieldExcluded($table, $field)
-                && !$auth->isGranted(ContaoCorePermissions::USER_CAN_EDIT_FIELD_OF_TABLE, $table.'::'.$field)) {
+                && !$auth->isGranted(ContaoCorePermissions::USER_CAN_EDIT_FIELD_OF_TABLE, $table . '::' . $field)) {
                 throw new AccessDeniedException();
             }
         }
@@ -118,42 +118,42 @@ final class ScheduleModule
     private function period(array $row): string
     {
         if (isset($row['milestoneDate'])) {
-            return $row['milestoneDate'] ? date('d.m.Y', (int) $row['milestoneDate']) : '–';
+            return $row['milestoneDate'] ? date('d.m.Y', (int)$row['milestoneDate']) : '–';
         }
-        $format = static fn ($date) => $date ? date('d.m.Y H:i', (int) $date) : 'offen';
-        return $format($row['startDate']).' – '.$format($row['endDate']);
+        $format = static fn($date) => $date ? date('d.m.Y H:i', (int)$date) : 'offen';
+        return $format($row['startDate']) . ' – ' . $format($row['endDate']);
     }
 
     public function load(Connection $db, int $id, bool $lock): array
     {
         $suffix = $lock ? ' FOR UPDATE' : '';
-        $project = $db->fetchAssociative('SELECT * FROM tl_project WHERE id=? AND tstamp>0'.$suffix, [$id]);
+        $project = $db->fetchAssociative('SELECT * FROM tl_project WHERE id=? AND tstamp>0' . $suffix, [$id]);
         if (!$project) {
             throw new AccessDeniedException();
         }
         $nodes = ['p' => $project];
         $edges = [];
         foreach (['t', 'm'] as $prefix) {
-            foreach ($db->fetchAllAssociative('SELECT * FROM '.self::TABLES[$prefix].' WHERE pid=? AND tstamp>0 ORDER BY id'.$suffix, [$id]) as $row) {
-                $nodes[$prefix.$row['id']] = $row;
+            foreach ($db->fetchAllAssociative('SELECT * FROM ' . self::TABLES[$prefix] . ' WHERE pid=? AND tstamp>0 ORDER BY id' . $suffix, [$id]) as $row) {
+                $nodes[$prefix . $row['id']] = $row;
             }
         }
         foreach ($db->fetchAllAssociative('SELECT w.* FROM tl_project_task_work w JOIN tl_project_task t ON t.id=w.pid
-            WHERE t.pid=? AND t.tstamp>0 AND w.tstamp>0 ORDER BY w.id'.$suffix, [$id]) as $step) {
-            $nodes['w'.$step['id']] = $step;
+            WHERE t.pid=? AND t.tstamp>0 AND w.tstamp>0 ORDER BY w.id' . $suffix, [$id]) as $step) {
+            $nodes['w' . $step['id']] = $step;
         }
         foreach ($db->fetchAllAssociative('SELECT d.* FROM tl_project_task_dependency d JOIN tl_project_task t ON t.id=d.pid
-            WHERE t.pid=? AND t.tstamp>0 ORDER BY d.id'.$suffix, [$id]) as $edge) {
-            foreach (['predecessor'=>'t', 'milestonePredecessor'=>'m', 'successor'=>'t', 'milestoneSuccessor'=>'m'] as $column=>$prefix) {
+            WHERE t.pid=? AND t.tstamp>0 ORDER BY d.id' . $suffix, [$id]) as $edge) {
+            foreach (['predecessor' => 't', 'milestonePredecessor' => 'm', 'successor' => 't', 'milestoneSuccessor' => 'm'] as $column => $prefix) {
                 if ($edge[$column]) {
-                    $pair = [$prefix.$edge[$column], 't'.$edge['pid']];
+                    $pair = [$prefix . $edge[$column], 't' . $edge['pid']];
                     $edges[] = str_ends_with(strtolower($column), 'successor') ? array_reverse($pair) : $pair;
                 }
             }
         }
         foreach ($db->fetchAllAssociative('SELECT d.* FROM tl_project_milestone_dependency d JOIN tl_project_milestone m ON m.id=d.milestone_id
-            WHERE m.pid=? AND m.tstamp>0 ORDER BY d.id'.$suffix, [$id]) as $edge) {
-            $edges[] = ['m'.$edge['depends_on_id'], 'm'.$edge['milestone_id']];
+            WHERE m.pid=? AND m.tstamp>0 ORDER BY d.id' . $suffix, [$id]) as $edge) {
+            $edges[] = ['m' . $edge['depends_on_id'], 'm' . $edge['milestone_id']];
         }
         return [$nodes, $edges];
     }

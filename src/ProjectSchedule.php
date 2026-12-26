@@ -16,7 +16,7 @@ final class ProjectSchedule
 
     private static function days(int $from, int $to): int
     {
-        return (int) self::day($from)->diff(self::day($to))->format('%r%a');
+        return (int)self::day($from)->diff(self::day($to))->format('%r%a');
     }
 
     private static function move(int $stamp, int $days): int
@@ -38,7 +38,7 @@ final class ProjectSchedule
         $offsets = [];
 
         if ('shift' === $method) {
-            $base = (int) $nodes['p'][$field];
+            $base = (int)$nodes['p'][$field];
             if (!$base) {
                 throw new DomainException('Für das Verschieben muss der bisherige Bezugstermin im Projekt gesetzt sein.');
             }
@@ -47,7 +47,7 @@ final class ProjectSchedule
             $result = $this->network($nodes, $edges, $anchor, $back);
             foreach ($result as $key => $values) {
                 if ('t' === $key[0]) {
-                    $previous = (int) ($nodes[$key]['startDate'] ?: $nodes[$key]['endDate']);
+                    $previous = (int)($nodes[$key]['startDate'] ?: $nodes[$key]['endDate']);
                     if ($previous) {
                         $offsets[$key] = self::days($previous, $values['startDate']);
                     }
@@ -59,13 +59,13 @@ final class ProjectSchedule
             if (isset($result[$key])) {
                 continue;
             }
-            $parent = 'w' === $key[0] ? 't'.$node['pid'] : $key;
+            $parent = 'w' === $key[0] ? 't' . $node['pid'] : $key;
             foreach (['startDate', 'endDate', 'milestoneDate'] as $column) {
                 if (!empty($node[$column])) {
                     if (!isset($offsets[$parent])) {
                         throw new DomainException('Für datierte Arbeitsschritte muss die zugehörige Aufgabe zuerst einen Termin erhalten.');
                     }
-                    $result[$key][$column] = self::move((int) $node[$column], $offsets[$parent]);
+                    $result[$key][$column] = self::move((int)$node[$column], $offsets[$parent]);
                 }
             }
         }
@@ -84,10 +84,10 @@ final class ProjectSchedule
             if (!in_array($key[0], ['m', 't'], true)) {
                 continue;
             }
-            $start = (int) ($node['startDate'] ?? 0);
-            $end = (int) ($node['endDate'] ?? 0);
+            $start = (int)($node['startDate'] ?? 0);
+            $end = (int)($node['endDate'] ?? 0);
             if ($start && $end && $end < $start) {
-                throw new DomainException('Ungültiger Zeitraum bei '.$node['title']);
+                throw new DomainException('Ungültiger Zeitraum bei ' . $node['title']);
             }
             $spans[$key] = $start && $end && empty($node['milestone']) ? self::days($start, $end) : 0;
             $dependencies[$key] = [];
@@ -135,14 +135,14 @@ final class ProjectSchedule
                 $start = $end = $day->getTimestamp();
                 $dates[$key] = ['milestoneDate' => $start];
             } else {
-                $startTime = $node['startDate'] ? date('H:i:s', (int) $node['startDate']) : '09:00:00';
-                $endTime = $node['endDate'] ? date('H:i:s', (int) $node['endDate']) : '17:00:00';
+                $startTime = $node['startDate'] ? date('H:i:s', (int)$node['startDate']) : '09:00:00';
+                $endTime = $node['endDate'] ? date('H:i:s', (int)$node['endDate']) : '17:00:00';
                 $start = $day->modify($startTime)->getTimestamp();
-                $end = $day->modify('+'.$spans[$key].' days')->modify($endTime)->getTimestamp();
+                $end = $day->modify('+' . $spans[$key] . ' days')->modify($endTime)->getTimestamp();
                 if (!empty($node['milestone'])) {
                     $end = $start;
                 } elseif ($end < $start) {
-                    throw new DomainException('Bitte beide Uhrzeiten für '.$node['title'].' ergänzen.');
+                    throw new DomainException('Bitte beide Uhrzeiten für ' . $node['title'] . ' ergänzen.');
                 }
                 $dates[$key] = ['startDate' => $start, 'endDate' => $end];
             }

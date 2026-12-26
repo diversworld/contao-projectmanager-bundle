@@ -5,7 +5,8 @@
                 <div class="pm-top">
                     <span>{{ project.status }}</span>
                     {% if project.startDate or project.endDate %}
-                        <small>{{ project.startDate ? project.startDate|date('d.m.Y') : 'offen' }} – {{ project.endDate ? project.endDate|date('d.m.Y') : 'offen' }}</small>
+                        <small>{{ project.startDate ? project.startDate|date('d.m.Y') : 'offen' }}
+                            – {{ project.endDate ? project.endDate|date('d.m.Y') : 'offen' }}</small>
                     {% endif %}
                 </div>
                 <h3>{{ project.title }}</h3>

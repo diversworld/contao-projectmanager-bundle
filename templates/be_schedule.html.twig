@@ -23,24 +23,39 @@
             <div class="widget clr">
                 <h3><label for="pm-method">Verfahren</label></h3>
                 <select class="tl_select" id="pm-method" name="method">
-                    <option value="shift" {{ method == 'shift' ? 'selected' : '' }}>Bestehenden Zeitplan verschieben</option>
-                    <option value="network" {{ method == 'network' ? 'selected' : '' }}>Nach Abhängigkeiten neu berechnen</option>
+                    <option value="shift" {{ method == 'shift' ? 'selected' : '' }}>Bestehenden Zeitplan verschieben
+                    </option>
+                    <option value="network" {{ method == 'network' ? 'selected' : '' }}>Nach Abhängigkeiten neu
+                        berechnen
+                    </option>
                 </select>
                 <p>Verschieben erhält die Abstände und Uhrzeiten. Termine ohne Datum bleiben offen.</p>
                 <p>Bei Neuberechnung laufen unabhängige Aufgaben parallel. Nachfolger beginnen am nächsten Kalendertag.
                     Die Dauer ergibt sich aus den bisherigen Kalendertagen. Ohne Zeitraum wird ein Tag angesetzt.
                     Arbeitsschritte verschieben sich mit ihrer Aufgabe. Auch Wochenenden zählen.</p>
-                <p>Die Planung betrifft alle geplanten Termine des Projekts, auch bei bereits bearbeiteten Aufgaben. Ist-Termine und Buchungen bleiben erhalten.</p>
+                <p>Die Planung betrifft alle geplanten Termine des Projekts, auch bei bereits bearbeiteten Aufgaben.
+                    Ist-Termine und Buchungen bleiben erhalten.</p>
             </div>
         </fieldset>
         {% if preview %}
             <div style="overflow:auto">
                 <table class="tl_listing" style="width:100%;line-height:2;text-align:left">
-                    <thead><tr><th>Art</th><th>Bezeichnung</th><th>Bisher</th><th>Neu</th></tr></thead>
+                    <thead>
+                    <tr>
+                        <th>Art</th>
+                        <th>Bezeichnung</th>
+                        <th>Bisher</th>
+                        <th>Neu</th>
+                    </tr>
+                    </thead>
                     <tbody>
                     {% for row in preview %}
-                        <tr><td>{{ row.kind }}</td><td>{{ row.title }}</td><td>{{ row.old }}</td>
-                            <td>{% if row.changed %}<strong>{{ row.new }}</strong>{% else %}Unverändert{% endif %}</td></tr>
+                        <tr>
+                            <td>{{ row.kind }}</td>
+                            <td>{{ row.title }}</td>
+                            <td>{{ row.old }}</td>
+                            <td>{% if row.changed %}<strong>{{ row.new }}</strong>{% else %}Unverändert{% endif %}</td>
+                        </tr>
                     {% endfor %}
                     </tbody>
                 </table>
