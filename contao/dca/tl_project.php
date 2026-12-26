@@ -42,6 +42,7 @@ $GLOBALS['TL_DCA']['tl_project'] = [
         'label' => [
             'fields' => ['title'],
             'format' => '%s',
+            'label_callback' => [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'project'],
         ],
         'global_operations' => [
             'all' => [
@@ -53,13 +54,13 @@ $GLOBALS['TL_DCA']['tl_project'] = [
         'operations' => [
             'edit',
             'tl_project_task' => ['label' => ['Aufgaben', 'Aufgaben'], 'href' => 'table=tl_project_task', 'icon' => 'articles.svg'],
-            'tl_project_milestone' => ['label' => ['Meilensteine', 'Meilensteine'], 'href' => 'table=tl_project_milestone', 'icon' => 'articles.svg'],
+            'tl_project_milestone' => ['label' => ['Meilensteine', 'Meilensteine'], 'href' => 'table=tl_project_milestone', 'icon' => 'pagemounts.svg'],
             'schedule' => ['label' => ['Terminplanung', 'Projekttermine planen'], 'href' => 'key=schedule', 'icon' => 'sync.svg'],
             'copy',
             'delete',
-			'cut',
+
             'show',
-            'toggle'
+            'toggle' => ['primary' => true]
         ]
     ],
 
@@ -228,3 +229,10 @@ $GLOBALS['TL_DCA']['tl_project']['fields']['extraDaysOff'] = [
     'save_callback' => [[\Diversworld\ContaoProjectmanagerBundle\Availability::class, 'validateDates']],
     'sql' => 'text NULL',
 ];
+
+foreach (['tl_project_task', 'tl_project_milestone', 'schedule'] as $pmAction) {
+    $GLOBALS['TL_DCA']['tl_project']['list']['operations'][$pmAction]['primary'] = true;
+}
+foreach (['projectStatus'] as $pmField) {
+    $GLOBALS['TL_DCA']['tl_project']['fields'][$pmField]['eval']['doNotCopy'] = true;
+}

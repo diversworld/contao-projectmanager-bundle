@@ -62,3 +62,8 @@ foreach (['predecessor' => 'Aufgabe als Vorgänger', 'milestonePredecessor' => '
         'sql' => 'int unsigned NOT NULL default 0',
     ];
 }
+
+$GLOBALS['TL_DCA']['tl_project_task_dependency']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
+$GLOBALS['TL_DCA']['tl_project_task_dependency']['config']['doNotCopyRecords'] = true;
+
+$GLOBALS['TL_DCA']['tl_project_task_dependency']['list']['operations']['new'] = ['primary' => true];

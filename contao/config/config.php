@@ -14,25 +14,27 @@ use Diversworld\ContaoProjectmanagerBundle\Model\ProjectModel;
 use Diversworld\ContaoProjectmanagerBundle\Model\TaskModel;
 use Diversworld\ContaoProjectmanagerBundle\Model\ProjectTaskDependencyModel;
 use Diversworld\ContaoProjectmanagerBundle\Controller\BackendModule\ProjectGanttModule;
+use Diversworld\ContaoProjectmanagerBundle\Controller\BackendModule\PortfolioModule;
 
 /**
  * Backend modules
  */
 $GLOBALS['BE_MOD']['project_modules'] = [
 
+    'project_overview' => ['callback' => PortfolioModule::class],
     'project_collection' => [
         'tables' => ['tl_project', 'tl_project_task', 'tl_project_task_dependency', 'tl_project_task_work', 'tl_project_time', 'tl_project_milestone', 'tl_content'],
         'schedule' => [\Diversworld\ContaoProjectmanagerBundle\Controller\BackendModule\ScheduleModule::class, 'generate'],
-        'gantt'  => [
-            'callback' => ProjectGanttModule::class,
-        ],
-
     ],
 
+    'project_tasks' => ['callback' => PortfolioModule::class],
+    'project_milestones' => ['callback' => PortfolioModule::class],
     'project_gantt' => [
         'callback'   => ProjectGanttModule::class,
         'icon'       => 'bundles/contaoprojectmanager/gantt.svg',
     ],
+    'project_times' => ['callback' => PortfolioModule::class],
+    'project_resources' => ['callback' => PortfolioModule::class],
 ];
 /**
  * Models

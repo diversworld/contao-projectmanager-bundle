@@ -28,3 +28,14 @@ $GLOBALS['TL_DCA']['tl_project_task_work'] = $work;
 \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::addTracking($GLOBALS['TL_DCA']['tl_project_task_work']);
 $GLOBALS['TL_DCA']['tl_project_task_work']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];
 $GLOBALS['TL_DCA']['tl_project_task_work']['config']['ondelete_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'deleted'];
+
+$GLOBALS['TL_DCA']['tl_project_task_work']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
+foreach (['times', 'contents'] as $pmAction) {
+    $GLOBALS['TL_DCA']['tl_project_task_work']['list']['operations'][$pmAction]['primary'] = true;
+}
+foreach (['status', 'progress', 'result', 'notes', 'attachments'] as $pmField) {
+    $GLOBALS['TL_DCA']['tl_project_task_work']['fields'][$pmField]['eval']['doNotCopy'] = true;
+}
+$GLOBALS['TL_DCA']['tl_project_task_work']['list']['operations'][] = 'copy';
+
+$GLOBALS['TL_DCA']['tl_project_task_work']['list']['operations']['new'] = ['primary' => true];

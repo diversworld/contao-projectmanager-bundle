@@ -1,0 +1,139 @@
+{% macro records(items, view, l) %}
+    <div style="overflow:auto">
+        <table class="tl_listing" style="width:100%;text-align:left;line-height:1.8">
+            <thead>
+            <tr>
+                <th>{{ l.project }} · {{ l.title }}</th>
+                <th>{{ l.member }}</th>
+                <th>{{ l.period }}</th>
+                {% if view != 'times' %}
+                    <th>{{ l.state }} · {{ l.progress }}</th>{% endif %}
+                {% if view != 'milestones' %}
+                    <th>{{ view == 'times' ? l.bookings : l.hours }}</th>{% endif %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for r in items %}
+                <tr class="tl_file">
+                    <td class="tl_file_list">
+                        {% if r.project is defined %}<small>{{ r.project }}</small><br>{% endif %}
+                        <strong>{% if r.url %}<a href="{{ r.url }}">{{ r.title }}</a>{% else %}{{ r.title }}{% endif %}
+                        </strong>
+                        {% if r.child|default %}<br><a
+                            href="{{ r.child }}">{{ view == 'tasks' ? l.steps : l.open }}</a>{% endif %}
+                    </td>
+                    <td>{{ r.person }}</td>
+                    <td>{{ r.period }}</td>
+                    {% if view != 'times' %}
+                        <td>{{ r.state }}{% if r.priority|default %} · {{ r.priority }}{% endif %}<br>
+                            <progress style="max-width:8rem" max="100"
+                                      value="{{ r.progress }}"></progress> {{ r.progress }} %
+                            {% if r.warning %}<br><strong class="tl_red">{{ r.warning }}</strong>{% endif %}
+                        </td>
+                    {% endif %}
+                    {% if view != 'milestones' %}
+                        <td>{{ r.hours }}{% if r.hours != '' %} h{% endif %}</td>{% endif %}
+                </tr>
+                {% if r.links is defined %}
+                    <tr>
+                    <td colspan="5">{{ r.links }}</td></tr>{% endif %}
+            {% else %}
+                <tr>
+                <td colspan="5">{{ l.empty }}</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endmacro %}
+{% if sidebar %}
+    {% set search %}
+        <div class="tl_search tl_subpanel">
+            <label for="pm_q">{{ lang.search }}</label>
+            <input class="tl_text{{ query != '' ? ' active' : '' }}" type="search" id="pm_q" name="pm_q"
+                   value="{{ query }}">
+        </div>
+    {% endset %}
+    {% set menu = include('@Contao/backend/data_container/table/menu/filter.html.twig', {filters: menus}) %}
+    {% set panel = include('@Contao/backend/data_container/panel.html.twig', {panels: [menu, search], active: active}) %}
+    {% set listing %}
+        <div>
+            {{ operations|raw }}
+            <div class="tl_listing_container">
+                {{ navigation }}
+                {{ _self.records(rows, view, lang) }}
+            </div>
+        </div>
+    {% endset %}
+    {{ include('@Contao/backend/data_container/table/show_all.html.twig', {panel: panel, view: listing}) }}
+{% else %}
+    <div class="tl_listing_container">
+        {{ navigation }}
+        <form method="get" class="tl_form" style="display:flex;align-items:end;flex-wrap:wrap;gap:.7rem;margin:1rem 0">
+            <input type="hidden" name="do" value="{{ module }}">
+            {% if view != 'resources' %}
+                <label>{{ lang.project }}<select class="tl_select" name="project">
+                        <option value="">{{ lang.all }}</option>
+                        {% for id, p in projects %}
+                            <option
+                            value="{{ id }}" {{ id == pid ? 'selected' : '' }}>{{ p.title }}</option>{% endfor %}
+                    </select></label>
+                {% for key, options in filters %}{% if options %}
+                    <label>{{ lang[key] }}<select name="{{ key }}" class="tl_select">
+                            <option value="">{{ lang.all }}</option>
+                            {% for k,v in options %}
+                                <option
+                                value="{{ k }}" {{ values[key] is not same as('') and values[key] == k ? 'selected' : '' }}>{{ v }}</option>{% endfor %}
+                        </select></label>
+                {% endif %}{% endfor %}
+                <label>{{ lang.search }}<input type="search" name="q" class="tl_text" value="{{ query }}"></label>
+            {% endif %}
+            {% if view in ['resources','overview'] %}
+                <label>{{ lang.week }}<input type="date" class="tl_text" name="week"
+                                             value="{{ week|date('Y-m-d') }}"></label>
+            {% endif %}
+            <button class="tl_submit" type="submit">{{ lang.filter }}</button>
+            <a class="tl_submit" href="{{ reset }}">{{ lang.reset }}</a>
+        </form>
+        {% if view == 'overview' %}
+            <h2>{% for status, count in stats %}{{ status }} ({{ count }}) {{ not loop.last ? ' · ' : '' }}{% endfor %}</h2>
+        {% endif %}
+        {% if view != 'resources' %}{{ _self.records(rows,view,lang) }}{% endif %}
+        {% if view == 'times' %}<p><strong>{{ lang.total }} {{ rows|reduce((sum,r) => sum + r.hours, 0)|round(2) }}
+                h</strong></p>{% endif %}
+        {% if view == 'overview' %}
+            <h2>{{ lang.alerts }} ({{ alerts|length }})</h2>
+            {{ _self.records(alerts, 'alerts', lang) }}
+        {% endif %}
+        {% if view in ['resources','overview'] %}
+            <h2>{{ lang.resources }} · {{ week|date('d.m.Y') }} – {{ week|date_modify('+6 days')|date('d.m.Y') }}</h2>
+            <div style="overflow:auto">
+                <table class="tl_listing" style="width:100%;text-align:left;line-height:2">
+                    <thead>
+                    <tr>{% for key in ['member','project','available','planned','free','load','undated','conflicts'] %}
+                            <th>{{ lang[key] }}</th>{% endfor %}</tr>
+                    </thead>
+                    <tbody>
+                    {% for person in people %}
+                        {% if view == 'resources' or person.conflicts or person.free < 0 %}
+                            <tr class="tl_file">
+                                <td class="tl_file_list">{% if person.url %}<a
+                                        href="{{ person.url }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}
+                                </td>
+                                <td>{{ person.projects }}</td>
+                                <td>{{ person.available }} h</td>
+                                <td>{{ person.planned }} h</td>
+                                <td>{{ person.free }} h</td>
+                                <td>{% if person.percent is not null %}<strong>{{ person.percent }}
+                                        %</strong>{% else %}–{% endif %}</td>
+                                <td>{{ person.undated }} h</td>
+                                <td>{% for issue in person.conflicts %}<strong class="tl_red">{{ issue }}</strong>
+                                        <br>{% endfor %}</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p>{{ view == 'overview' ? lang.exceptions : lang.scope }}</p>
+        {% endif %}
+    </div>
+{% endif %}

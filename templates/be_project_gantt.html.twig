@@ -1,3 +1,4 @@
+{{ navigation }}
 <!-- Projektauswahl (wird angezeigt, wenn kein Projekt gewählt wurde oder um zu wechseln) -->
 <form method="get" action="" style="margin: .5rem 0;">
     <input type="hidden" name="do" value="{{ do|default('project_gantt')|e('html_attr') }}">
@@ -64,13 +65,24 @@
 <script src="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.umd.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt/dist/frappe-gantt.css">
 
+<style>
+    #gantt .bar-wrapper.critical .bar {
+        fill: #c75c3f;
+    }
+
+    #gantt .bar-wrapper.milestone .bar {
+        fill: #9270c5;
+    }
+</style>
+<p>Rot markiert die längste Abhängigkeitskette nach Planstunden. Violett kennzeichnet Meilensteine, Grau arbeitsfreie
+    Projekttage.</p>
 <div id="gantt"></div>
 <div id="sideheader"></div>
 <div id="popup"></div>
 
 <div id="gantt-container">
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        (function () {
             const tasks = {{ ganttTasks|raw }};
             const container = document.querySelector("#gantt");
 
@@ -81,6 +93,10 @@
 
             const gantt = new Gantt(container, tasks, {
                 readonly: true,
+                holidays: {
+                    'rgba(134, 145, 162, .22)':
+                    {{ daysOff|json_encode|raw }}.map(date => new Date(date + 'T00:00:00'))
+                },
                 view_mode: "Day",
                 date_format: "DD.MM.YYYY",
                 language: "de",
@@ -92,38 +108,8 @@
                 today_button: true,      // ✅ Button anzeigen
                 scroll_to: "today",      // ✅ beim Laden zu Heute springen
             });
-            console.log(tasks.filter(t => t.dependencies));
 
-            // 🔧 Fallback: Falls der eingebaute Button nichts macht, hier abfangen
-            document.addEventListener("click", e => {
-                if (e.target.closest(".gantt-today-btn")) {
-                    gantt.scroll_current();
-                }
-            });
 
-            // Milestones als Raute rendern
-            gantt.after_render = function() {
-                gantt.tasks.forEach(t => {
-                    if (t.custom_class === 'milestone') {
-                        const wrapper = document.querySelector(`.bar-wrapper[data-id="${t.id}"]`);
-                        if (wrapper) {
-                            const bar = wrapper.querySelector('rect.bar');
-                            if (bar) {
-                                const width = parseFloat(bar.getAttribute('width'));
-                                const height = parseFloat(bar.getAttribute('height'));
-                                const x = parseFloat(bar.getAttribute('x')) + width/2;
-                                const y = parseFloat(bar.getAttribute('y')) + height/2;
-
-                                bar.setAttribute('width', 12);
-                                bar.setAttribute('height', 12);
-                                bar.setAttribute('rx', 0);
-
-                                wrapper.setAttribute('transform', `rotate(45 ${x} ${y})`);
-                            }
-                        }
-                    }
-                });
-            };
-        });
+        })();
     </script>
 </div>

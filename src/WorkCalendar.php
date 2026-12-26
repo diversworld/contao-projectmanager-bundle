@@ -21,6 +21,7 @@ final class WorkCalendar
 
     public function __construct(array $project, array $member = [])
     {
+        $this->reserved = $member['busy'] ?? [];
         $days = $project['workDays'] ?? range(1, 5);
         if (is_string($days)) {
             $days = @unserialize($days, ['allowed_classes' => false]);
@@ -96,7 +97,12 @@ final class WorkCalendar
         throw new DomainException('Der Aufwand überschreitet den unterstützten Planungszeitraum.');
     }
 
-    private function slots(DateTimeImmutable $day): array
+    public function reservations(): array
+    {
+        return $this->reserved;
+    }
+
+    public function slots(DateTimeImmutable $day): array
     {
         $year = (int)$day->format('Y');
         $this->holidays[$year] ??= GermanHolidays::dates($year, $this->region);

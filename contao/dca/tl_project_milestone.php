@@ -27,37 +27,14 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
     ],
     'list' => [
         'sorting' => [
-            'mode'        => DataContainer::MODE_SORTABLE,
-            'fields'      => ['title'],
-            'flag'        => DataContainer::SORT_INITIAL_LETTER_ASC,
-            'panelLayout' => 'filter;sort,search,limit'
+            'mode' => DataContainer::MODE_PARENT,
+            'fields' => ['sorting'],
+            'headerFields' => ['title', 'startDate', 'endDate'],
+            'child_record_callback' => [\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::class, 'milestone'],
+            'panelLayout' => 'filter;search,limit',
         ],
-        'label' => [
-            'fields' => ['title'],
-            'format' => '%s',
-            'label_callback' => [\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::class, 'milestone'],
-        ],
-        'global_operations' => [
-            'all' => [
-                'href'       => 'act=select',
-                'class'      => 'header_edit_all',
-                'attributes' => 'onclick="Backend.getScrollOffset()" accesskey="e"'
-            ]
-        ],
-        'operations' => [
-            'edit'   => ['href' => 'act=edit', 'icon' => 'edit.svg'],
-            'copy'   => ['href' => 'act=copy', 'icon' => 'copy.svg'],
-            'delete' => [
-                'href'       => 'act=delete',
-                'icon'       => 'delete.svg',
-                'attributes' => 'onclick="if(!confirm(\'' . ($GLOBALS['TL_LANG']['MSC']['deleteConfirm'] ?? null) . '\'))return false;Backend.getScrollOffset()"'
-            ],
-            'show' => [
-                'href'       => 'act=show',
-                'icon'       => 'show.svg',
-                'attributes' => 'style="margin-right:3px"'
-            ],
-        ]
+        'label' => ['fields' => ['title'], 'format' => '%s'],
+        'operations' => ['edit', 'copy', 'cut', 'delete', 'show', 'toggle' => ['primary' => true]],
     ],
     'palettes' => [
         '__selector__' => ['addNotes'],
@@ -312,3 +289,10 @@ class tl_project_milestone extends Backend
         return serialize($value);
     }
 }
+
+$GLOBALS['TL_DCA']['tl_project_milestone']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
+foreach (['status', 'tasks'] as $pmField) {
+    $GLOBALS['TL_DCA']['tl_project_milestone']['fields'][$pmField]['eval']['doNotCopy'] = true;
+}
+
+$GLOBALS['TL_DCA']['tl_project_milestone']['list']['operations']['new'] = ['primary' => true];

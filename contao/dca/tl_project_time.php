@@ -13,3 +13,9 @@ $booking['fields'] += [
 $GLOBALS['TL_DCA']['tl_project_time'] = $booking;
 $GLOBALS['TL_DCA']['tl_project_time']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];
 $GLOBALS['TL_DCA']['tl_project_time']['config']['ondelete_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'deleted'];
+
+$GLOBALS['TL_DCA']['tl_project_time']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
+$GLOBALS['TL_DCA']['tl_project_time']['config']['doNotCopyRecords'] = true;
+$GLOBALS['TL_DCA']['tl_project_time']['config']['notCopyable'] = true;
+
+$GLOBALS['TL_DCA']['tl_project_time']['list']['operations']['new'] = ['primary' => true];

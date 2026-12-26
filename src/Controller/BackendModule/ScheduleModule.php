@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Diversworld\ContaoProjectmanagerBundle\Controller\BackendModule;
 
+use Diversworld\ContaoProjectmanagerBundle\ResourcePlan;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation;
 use Contao\Controller;
 use Contao\CoreBundle\Security\ContaoCorePermissions;
 use Contao\CoreBundle\Security\DataContainer\UpdateAction;
@@ -57,6 +59,12 @@ final class ScheduleModule
             $this->checkAccess('tl_project', array_diff_key($project, ['calendars' => true]), []);
             $date = $posted ? (string)$post->get('anchor') : '';
             if ($posted) {
+                if ('network' === $method) {
+                    $external = ResourcePlan::load($db, $id, $project['calendars'] ?? [], $apply);
+                    foreach (ResourcePlan::busy($external) as $member => $slots) {
+                        $nodes['p']['calendars'][$member]['busy'] = $slots;
+                    }
+                }
                 $dates = (new ProjectSchedule())->calculate($nodes, $edges, $direction, $method, $date);
                 $revision = hash('sha256', serialize([$nodes, $edges, $dates, $direction, $method, $date]));
                 if ($apply && !hash_equals($revision, (string)$post->get('revision'))) {
@@ -97,6 +105,7 @@ final class ScheduleModule
             'scope' => $scope, 'action' => $request->getUri(), 'requestToken' => $csrf->getDefaultTokenValue(),
             'token' => $csrf->getToken($scope)->getValue(), 'error' => $error, 'saved' => $saved,
             'preview' => $preview, 'revision' => $revision,
+            'navigation' => ProjectNavigation::links($id),
             'back' => $container->get('router')->generate('contao_backend', ['do' => 'project_collection']),
         ]);
     }

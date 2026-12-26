@@ -78,8 +78,10 @@ Er gilt auch für Mitglieder ohne eigene Wochenzeiten. Die Felder lassen sich ü
 
 Bei der Neuberechnung werden Schritte mit Planstunden in ihrer Reihenfolge eingeplant. Die Zuweisung am Schritt
 hat Vorrang vor der Aufgabe. Reststunden erhält die zuständige Person der Aufgabe. Übersteigt die Summe der
-Schritte den Aufwand der Aufgabe, muss dieser korrigiert oder auf 0 gesetzt werden. Innerhalb einer Berechnung
-werden Zeiten desselben Mitglieds nur einmal vergeben. Andere Projekte werden dabei nicht berücksichtigt.
+Schritte den Aufwand der Aufgabe, muss dieser korrigiert oder auf 0 gesetzt werden. Innerhalb einer Berechnung werden
+Zeiten desselben Mitglieds nur einmal vergeben. Die Neuberechnung reserviert auch datierte Arbeit desselben Mitglieds
+aus anderen Projekten in Planung oder aktivem Betrieb. Das reine Verschieben hält die Abstände unverändert und prüft
+keine Ressourcen.
 
 **Geplante Stunden** an der Aufgabe haben Vorrang. Bei 0 zählt die Summe der geplanten Stunden der Arbeitsschritte.
 Fehlt auch diese, plant das System einen Arbeitstag ein. Es rundet auf Minuten. Eine Aufgabe mit zehn Stunden ab Freitag
@@ -87,3 +89,29 @@ um 08:00 Uhr endet mit den Vorgaben am Montag um 10:00 Uhr.
 
 Die Vorschau zeigt bisherige und neue Termine. Erst beim Übernehmen werden die Plandaten gespeichert. Datierte
 Arbeitsschritte ohne Stunden verschieben sich mit der Aufgabe. Ist-Termine, Buchungen, Status und Veröffentlichung bleiben erhalten.
+
+## Backend-Navigation
+
+Unter **Projektmanagement** sind sieben Module einzeln über die Contao-Benutzergruppen freigebbar. Die Übersichten
+zeigen projektübergreifende Daten. Für die Bearbeitung ist zusätzlich der Zugang zu **Projekte**
+erforderlich. Finanzwerte setzen die Rechte an Budget und Stundensatz voraus.
+
+- **Dashboard** zählt Projekte nach Status, zeigt Aufwand, Fortschritt, Warnungen ab 80 % Budgetverbrauch, überfällige,
+  blockierte und in den nächsten sieben Tagen fällige Einträge. Die Ressourcenwarnungen gelten projektübergreifend für
+  die ausgewählte Woche.
+- **Projekte** enthält die Bearbeitungslisten. Die Projektlinks führen direkt in die zugehörigen Bereiche. Contao bietet
+  in den Kindlisten abhängig von den Rechten das Einfügen oben oder nach einem Eintrag an. Die Reihenfolge der Aufgaben
+  und Meilensteine ändert keine Abhängigkeiten. Beim Kopieren entfallen Buchungen, Ergebnisse, Ist-Termine und
+  Abhängigkeitsverweise. Beziehungen nach dem Kopieren neu anlegen.
+- **Aufgaben** und **Meilensteine** zeigen Einträge nach Termin. Die Filter lassen sich mit der Suche kombinieren.
+- **Terminplanung und Gantt** öffnet das Diagramm nach Projektauswahl. Rot kennzeichnet die längste Kette nach
+  Planstunden einschließlich gleich langer Alternativen. Die Berechnung dieser Kennzeichnung verwendet keine
+  Ressourcenwartezeiten. Die Terminplanung selbst ist über die Projektlinks erreichbar.
+- **Zeiterfassung** summiert die gefilterten Buchungen. Der Titel öffnet die Buchung.
+- **Ressourcen** zeigt zugewiesene Mitglieder für die ausgewählte Woche. Jeder verfügbare Zeitraum zählt pro Person nur
+  einmal, auch wenn mehrere Projekte dieselben Arbeitszeiten vorsehen. Bei abweichenden Kalendern zählt die Vereinigung
+  der verfügbaren Zeiten. Zeitgleich belegte Minuten lösen auch unter 100 % eine Warnung aus.
+
+Die Belegung wird aus gespeicherten Terminen und Planstunden rekonstruiert. Ab dem Start werden die ersten freien
+Arbeitsminuten des jeweiligen Kalenders verwendet. Bei ausschließlich gesetztem Endtermin wird rückwärts gerechnet. Ohne
+Termin bleiben die Stunden unverteilt. Die Auswertung verwendet keine Ist-Buchungen als zusätzliche Belegung.

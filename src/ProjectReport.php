@@ -42,7 +42,7 @@ final class ProjectReport
         }
 
         $tasks = [];
-        foreach ($db->fetchAllAssociative('SELECT id,title,progress,autoProgress,plannedHours FROM tl_project_task WHERE pid=? AND tstamp>0', [$id]) as $task) {
+        foreach ($db->fetchAllAssociative('SELECT id,title,progress,autoProgress,plannedHours,endDate FROM tl_project_task WHERE pid=? AND tstamp>0', [$id]) as $task) {
             $children = $steps[$task['id']] ?? [];
             $task['steps'] = $children;
             $task['plannedHours'] = (float)$task['plannedHours'] ?: array_sum(array_column($children, 'plannedHours'));

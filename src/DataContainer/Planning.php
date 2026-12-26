@@ -190,19 +190,34 @@ final class Planning
         $details = $done . '/' . count($steps) . ' Schritte erledigt · Ist/Soll: '
             . $this->hours(array_sum(array_column($steps, 'actual'))) . ' / ' . $this->hours((float)$row['plannedHours'] ?: array_sum(array_column($steps, 'plannedHours')));
 
+        $relations = $this->db()->fetchAllAssociative('SELECT d.* FROM tl_project_task_dependency d WHERE d.pid=? AND d.tstamp>0 ORDER BY d.sorting,d.id', [$row['id']]);
+        if ($relations) {
+            $labels = array_map([new Dependencies(), 'label'], $relations);
+            $details .= '<br>' . implode(' · ', array_filter($labels));
+        }
         return $this->card($row, $percent, $this->person((int)$row['assigned_to']) . ' · '
             . $this->escape($status . ' · Priorität ' . $priority), $details);
     }
 
     public function milestone(array $row): string
     {
-        $count = $this->db()->fetchOne('SELECT COUNT(*) FROM tl_project_milestone_task WHERE milestone_id=?', [$row['id']]);
-        $late = $row['milestoneDate'] && (int)$row['milestoneDate'] < strtotime('today') && 'Erledigt' !== $row['status'];
-
-        return '<strong>◆ ' . $this->escape($row['title']) . '</strong> · ' . $this->date($row['milestoneDate'])
-            . ($late ? ' · <strong style="color:#bb4b26">Überfällig</strong>' : '')
-            . '<br>' . $this->person((int)$row['responsible']) . ' · ' . $this->escape($row['status'] ?: 'Offen')
-            . ' · Priorität ' . $this->escape($row['priority'] ?: '–') . ' · ' . $count . ' Aufgaben';
+        $db = $this->db();
+        $tasks = ProjectReport::load((int)$row['pid'])['tasks'] ?? [];
+        $ids = $db->fetchFirstColumn('SELECT task_id FROM tl_project_milestone_task WHERE milestone_id=?', [$row['id']]);
+        $assigned = array_intersect_key($tasks, array_flip($ids));
+        $done = count(array_filter($assigned, static fn($task) => $task['progress'] >= 100));
+        $sources = $db->fetchFirstColumn('SELECT DISTINCT pid FROM tl_project_task_dependency WHERE milestoneSuccessor=? AND tstamp>0', [$row['id']]);
+        $pending = count(array_filter(array_intersect_key($tasks, array_flip($sources)), static fn($task) => $task['progress'] < 100));
+        $lang = $GLOBALS['TL_LANG']['pm'];
+        $finished = in_array($row['status'], ['Erledigt', 'Done', '2'], true);
+        $late = $row['milestoneDate'] && (int)$row['milestoneDate'] < time() && !$finished;
+        $percent = $finished ? 100 : ProjectReport::progress($assigned);
+        return '<strong>◆ ' . $this->escape($row['title']) . '</strong> · ' . $this->date($row['milestoneDate'], true)
+            . ($late ? ' · <strong class="tl_red">' . $lang['late'] . '</strong>' : '')
+            . '<br>' . $this->person((int)$row['responsible']) . ' · ' . $this->escape($row['status'] ?: '–')
+            . ' · ' . $lang['priority'] . ' ' . $this->escape($row['priority'] ?: '–')
+            . ' · ' . $done . '/' . count($assigned) . ' ' . $lang['tasks'] . ' · ' . $percent . ' %'
+            . ($pending && !$finished ? ' · ' . $lang['blocked'] . ' (' . $pending . ')' : '');
     }
 
     public function row(array $row): string

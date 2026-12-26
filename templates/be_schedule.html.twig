@@ -1,3 +1,4 @@
+{{ navigation }}
 <div class="tl_listing_container">
     <a class="header_back" href="{{ back }}">Zur Projektliste</a>
     <h2>Terminplanung · {{ project.title }}</h2>
@@ -37,7 +38,8 @@
                     Arbeitszeit {{ project.workStart }} – {{ project.workEnd }} Uhr, {{ project.dailyHours }} Stunden
                     pro Arbeitstag.
                     Feiertage ({{ project.holidayRegion }}), freie Tage, persönliche Arbeitszeiten und Urlaub werden berücksichtigt.
-                    Schritte mit Planstunden folgen der Reihenfolge im Backend.</p>
+                    Belegungen aus anderen aktiven und geplanten Projekten bleiben reserviert. Schritte mit Planstunden
+                    folgen der Reihenfolge im Backend.</p>
                 <p>Die Planung betrifft alle geplanten Termine des Projekts, auch bei bereits bearbeiteten Aufgaben.
                     Ist-Termine und Buchungen bleiben erhalten.</p>
             </div>

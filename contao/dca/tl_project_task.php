@@ -37,9 +37,9 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
     'list' => [
         'sorting' => [
             'mode'        => DataContainer::MODE_PARENT,
-            'fields'      => ['status','startDate'],
+            'fields' => ['sorting'],
             'flag'        => DataContainer::SORT_ASC,
-            'panelLayout' => 'filter;sort,search,limit',
+            'panelLayout' => 'filter;search,limit',
             'headerFields'=> ['title', 'startDate', 'endDate'], // ← Felder aus Elterntabelle
             'child_record_callback' => [tl_project_task::class, 'listTask'],
         ],
@@ -58,12 +58,12 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
             'edit',
             'tl_project_task_work' => ['label' => ['Arbeitsschritte', 'Arbeitsschritte'], 'href' => 'table=tl_project_task_work', 'icon' => 'children.svg'],
             'tl_content' => ['label' => ['Inhaltselemente', 'Inhaltselemente'], 'href' => 'table=tl_content&ptable=tl_project_task', 'icon' => 'articles.svg'],
-            'tl_project_task_dependency' => ['label' => ['Abhängigkeiten', 'Abhängigkeiten'], 'href' => 'table=tl_project_task_dependency', 'icon' => 'edit.svg'],
+            'tl_project_task_dependency' => ['label' => ['Abhängigkeiten', 'Abhängigkeiten'], 'href' => 'table=tl_project_task_dependency', 'icon' => 'redirect.svg'],
             'copy',
             'delete',
 			'cut',
             'show',
-			'toggle'
+            'toggle' => ['primary' => true]
         ]
     ],
     'palettes' => [
@@ -312,3 +312,13 @@ $GLOBALS['TL_DCA']['tl_project_task']['fields']['autoProgress'] = [
 $GLOBALS['TL_DCA']['tl_project_task']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];
 
 $GLOBALS['TL_DCA']['tl_project_task']['fields']['plannedHours'] = \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::amount();
+
+$GLOBALS['TL_DCA']['tl_project_task']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
+foreach (['tl_project_task_work', 'tl_content', 'tl_project_task_dependency'] as $pmAction) {
+    $GLOBALS['TL_DCA']['tl_project_task']['list']['operations'][$pmAction]['primary'] = true;
+}
+foreach (['progress', 'status', 'predecessor', 'successor'] as $pmField) {
+    $GLOBALS['TL_DCA']['tl_project_task']['fields'][$pmField]['eval']['doNotCopy'] = true;
+}
+
+$GLOBALS['TL_DCA']['tl_project_task']['list']['operations']['new'] = ['primary' => true];
