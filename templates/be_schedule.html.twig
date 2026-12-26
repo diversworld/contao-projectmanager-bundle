@@ -3,7 +3,7 @@
     <h2>Terminplanung · {{ project.title }}</h2>
     {% if error %}<p class="tl_error" role="alert">{{ error }}</p>{% endif %}
     {% if saved %}<p class="tl_confirm">Der Zeitplan wurde gespeichert.</p>{% endif %}
-    <form method="post" action="{{ action }}" class="tl_form">
+    <form data-turbo="false" method="post" action="{{ action }}" class="tl_form">
         <input type="hidden" name="FORM_SUBMIT" value="{{ scope }}">
         <input type="hidden" name="REQUEST_TOKEN" value="{{ requestToken }}">
         <input type="hidden" name="schedule_token" value="{{ token }}">
@@ -22,7 +22,7 @@
             </div>
             <div class="widget clr">
                 <h3><label for="pm-method">Verfahren</label></h3>
-                <select class="tl_select" id="pm-method" name="method">
+                <select class="tl_select" id="pm-method" name="schedule_method">
                     <option value="shift" {{ method == 'shift' ? 'selected' : '' }}>Bestehenden Zeitplan verschieben
                     </option>
                     <option value="network" {{ method == 'network' ? 'selected' : '' }}>Nach Abhängigkeiten neu
@@ -38,6 +38,10 @@
             </div>
         </fieldset>
         {% if preview %}
+            <h3>Terminvorschau</h3>
+            {% if not saved and not (preview|filter(row => row.changed)|length) %}
+                <p class="tl_info">Die Berechnung ergibt keine Terminänderungen.</p>
+            {% endif %}
             <div style="overflow:auto">
                 <table class="tl_listing" style="width:100%;line-height:2;text-align:left">
                     <thead>
@@ -62,9 +66,9 @@
             </div>
         {% endif %}
         <div class="tl_submit_container">
-            <button class="tl_submit" name="operation" value="preview">Vorschau berechnen</button>
+            <button type="submit" class="tl_submit" name="operation" value="preview">Vorschau berechnen</button>
             {% if not saved and preview|filter(row => row.changed)|length %}
-                <button class="tl_submit" name="operation" value="apply">Zeitplan übernehmen</button>
+                <button type="submit" class="tl_submit" name="operation" value="apply">Zeitplan übernehmen</button>
             {% endif %}
         </div>
     </form>

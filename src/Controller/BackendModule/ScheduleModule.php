@@ -41,7 +41,7 @@ final class ScheduleModule
         }
 
         $direction = $posted ? (string)$post->get('direction') : 'start';
-        $method = $posted ? (string)$post->get('method') : 'shift';
+        $method = $posted ? (string)$post->get('schedule_method') : 'shift';
         $apply = $posted && 'apply' === $post->get('operation');
         $error = '';
         $preview = [];
