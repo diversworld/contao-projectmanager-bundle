@@ -81,7 +81,7 @@ final class MemberWorkspace
             'worklist' => 'member_projects',
             default => 'my_projects',
         };
-        $template->set('workspace', $this->twig->render('@DiversworldContaoProjectmanager/'.$layout.'.html.twig', $data));
+        $template->set('workspace', $this->twig->render('@DiversworldContaoProjectmanager/' . $layout . '.html.twig', $data));
         $response = $template->getResponse();
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

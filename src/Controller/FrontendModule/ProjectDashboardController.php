@@ -33,6 +33,6 @@ class ProjectDashboardController extends AbstractFrontendModuleController
 
     protected function getResponse(FragmentTemplate $template, ModuleModel $model, Request $request): Response
     {
-        return $this->workspace->render($template, 'pm_dashboard_' . $model->id, 'dashboard', (bool) $model->pmShowCompleted);
+        return $this->workspace->render($template, 'pm_dashboard_' . $model->id, 'dashboard', (bool)$model->pmShowCompleted);
     }
 }

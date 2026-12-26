@@ -9,12 +9,14 @@
                 <h3>{{ project.title }}</h3>
                 {% if project.total %}
                     <div class="pm-meter">
-                        <progress aria-label="Fortschritt {{ project.title }}" max="100" value="{{ project.progress }}"></progress>
+                        <progress aria-label="Fortschritt {{ project.title }}" max="100"
+                                  value="{{ project.progress }}"></progress>
                         <strong>{{ project.progress }} %</strong>
                     </div>
                     <div class="pm-bottom">
                         <span>{{ project.complete }} von {{ project.total }} Aufgaben erledigt</span>
-                        {% if project.late and project.status == 'Aktiv' %}<b>{{ project.late }} überfällig</b>{% endif %}
+                        {% if project.late and project.status == 'Aktiv' %}<b>{{ project.late }}
+                            überfällig</b>{% endif %}
                     </div>
                 {% else %}
                     <p>Noch keine veröffentlichten Aufgaben</p>
@@ -27,18 +29,86 @@
 {% set completed = projects|filter(p => p.status == 'Abgeschlossen') %}
 <section id="{{ instance }}" class="pm-public" aria-label="Projektfortschritt">
     <style>
-        .pm-public{font:normal 1rem/1.5 system-ui,sans-serif;color:#163446;margin:1rem 0 2rem}
-        .pm-public .pm-stats,.pm-public .pm-top,.pm-public .pm-bottom,.pm-public .pm-meter{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
-        .pm-public .pm-stats{background:#12384b;color:white;padding:1rem 1.3rem;border-radius:12px;justify-content:flex-start;gap:1rem 2rem}
-        .pm-public .pm-stats strong{font-size:1.5rem;margin-right:.3rem;color:#a5e9da}
-        .pm-public .pm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:1rem 0}
-        .pm-public article{background:#fff;border:1px solid #cbdde2;border-radius:12px;padding:1.2rem;margin:0;min-width:0}
-        .pm-public h3{margin:1rem 0;color:inherit;font:600 1.25rem/1.4 system-ui;overflow-wrap:anywhere}
-        .pm-public .pm-top span{background:#dff5ed;color:#005446;border-radius:2rem;padding:.2rem .7rem;font-size:.875rem}
-        .pm-public .pm-meter progress{flex:1;min-width:5rem;accent-color:#007867}
-        .pm-public .pm-bottom{margin-top:.8rem;font-size:.9rem}
-        .pm-public .pm-bottom b{color:#ac411c}
-        .pm-public summary{cursor:pointer;font-weight:600;padding:.8rem 0}
+        .pm-public {
+            font: normal 1rem/1.5 system-ui, sans-serif;
+            color: #163446;
+            margin: 1rem 0 2rem
+        }
+
+        .pm-public .pm-stats, .pm-public .pm-top, .pm-public .pm-bottom, .pm-public .pm-meter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            flex-wrap: wrap
+        }
+
+        .pm-public .pm-stats {
+            background: #12384b;
+            color: white;
+            padding: 1rem 1.3rem;
+            border-radius: 12px;
+            justify-content: flex-start;
+            gap: 1rem 2rem
+        }
+
+        .pm-public .pm-stats strong {
+            font-size: 1.5rem;
+            margin-right: .3rem;
+            color: #a5e9da
+        }
+
+        .pm-public .pm-grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+            gap: 1rem;
+            margin: 1rem 0
+        }
+
+        .pm-public article {
+            background: #fff;
+            border: 1px solid #cbdde2;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 0;
+            min-width: 0
+        }
+
+        .pm-public h3 {
+            margin: 1rem 0;
+            color: inherit;
+            font: 600 1.25rem/1.4 system-ui;
+            overflow-wrap: anywhere
+        }
+
+        .pm-public .pm-top span {
+            background: #dff5ed;
+            color: #005446;
+            border-radius: 2rem;
+            padding: .2rem .7rem;
+            font-size: .875rem
+        }
+
+        .pm-public .pm-meter progress {
+            flex: 1;
+            min-width: 5rem;
+            accent-color: #007867
+        }
+
+        .pm-public .pm-bottom {
+            margin-top: .8rem;
+            font-size: .9rem
+        }
+
+        .pm-public .pm-bottom b {
+            color: #ac411c
+        }
+
+        .pm-public summary {
+            cursor: pointer;
+            font-weight: 600;
+            padding: .8rem 0
+        }
     </style>
     {% set total = 0 %}{% set done = 0 %}{% set late = 0 %}
     {% for p in active %}
@@ -49,8 +119,10 @@
         <span><strong>{{ done }} / {{ total }}</strong> Aufgaben erledigt</span>
         <span><strong>{{ late }}</strong> überfällig</span>
     </div>
-    {% if active %}{{ _self.cards(active) }}{% else %}<p>Zurzeit sind keine aktiven Projekte veröffentlicht.</p>{% endif %}
+    {% if active %}{{ _self.cards(active) }}{% else %}<p>Zurzeit sind keine aktiven Projekte
+        veröffentlicht.</p>{% endif %}
     {% if completed %}
-        <details><summary>Abgeschlossene Projekte ({{ completed|length }})</summary>{{ _self.cards(completed) }}</details>
+        <details>
+            <summary>Abgeschlossene Projekte ({{ completed|length }})</summary>{{ _self.cards(completed) }}</details>
     {% endif %}
 </section>

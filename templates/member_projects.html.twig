@@ -179,7 +179,8 @@
     {% else %}
 
         {% set stillVisible = projects|filter(p => p.tasks[activeTask] is defined)|length %}
-        {% if saved and not stillVisible %}<p class="pm-note" role="status">{{ saved }} Aufgabe abgeschlossen.</p>{% endif %}
+        {% if saved and not stillVisible %}<p class="pm-note" role="status">{{ saved }} Aufgabe
+            abgeschlossen.</p>{% endif %}
         {% if error and not stillVisible %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
         {% for project in projects %}
             <article>

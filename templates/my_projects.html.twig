@@ -1,9 +1,31 @@
 <section id="{{ instance }}" class="pm-mine" aria-label="Meine Projekte">
     <style>
-        .pm-mine ul{list-style:none;margin:1rem 0;padding:0}
-        .pm-mine li{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:center;gap:.75rem;padding:1rem;border-bottom:1px solid #cbdde2}
-        .pm-mine strong,.pm-mine small{display:block;overflow-wrap:anywhere}
-        .pm-mine progress{width:65%;accent-color:#007867;vertical-align:middle;margin-right:.5rem}
+        .pm-mine ul {
+            list-style: none;
+            margin: 1rem 0;
+            padding: 0
+        }
+
+        .pm-mine li {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+            align-items: center;
+            gap: .75rem;
+            padding: 1rem;
+            border-bottom: 1px solid #cbdde2
+        }
+
+        .pm-mine strong, .pm-mine small {
+            display: block;
+            overflow-wrap: anywhere
+        }
+
+        .pm-mine progress {
+            width: 65%;
+            accent-color: #007867;
+            vertical-align: middle;
+            margin-right: .5rem
+        }
     </style>
     {% if not loggedIn %}
         <p>Bitte anmelden, um deine Projekte zu sehen.</p>
@@ -11,11 +33,14 @@
         <ul>
             {% for project in projects %}
                 <li>
-                    <div><strong>{{ project.title }}</strong><small>{{ project.status|default('Kein Status') }}</small></div>
-                    <div>{{ project.startDate ? project.startDate|date('d.m.Y') : 'offen' }} – {{ project.endDate ? project.endDate|date('d.m.Y') : 'offen' }}</div>
+                    <div><strong>{{ project.title }}</strong><small>{{ project.status|default('Kein Status') }}</small>
+                    </div>
+                    <div>{{ project.startDate ? project.startDate|date('d.m.Y') : 'offen' }}
+                        – {{ project.endDate ? project.endDate|date('d.m.Y') : 'offen' }}</div>
                     <div>
                         {% if project.total %}
-                            <progress aria-label="Fortschritt {{ project.title }}" value="{{ project.progress }}" max="100"></progress>{{ project.progress }} %
+                        <progress aria-label="Fortschritt {{ project.title }}" value="{{ project.progress }}"
+                                  max="100"></progress>{{ project.progress }} %
                             <small>{{ project.complete }} von {{ project.total }} Aufgaben erledigt</small>
                         {% else %}Keine veröffentlichten Aufgaben{% endif %}
                     </div>
