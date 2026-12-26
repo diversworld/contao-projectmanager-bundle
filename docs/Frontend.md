@@ -1,58 +1,24 @@
-# Meine Projekte
+# Frontend-Module
 
-Im Contao-Theme unter Frontend-Module das Modul **Projektaufgaben → Meine Projekte** anlegen und als Modul in einen
-Artikel einbinden. Alternativ im Artikel das Inhaltselement **Projektaufgaben → Aufgabenliste** verwenden. Sein
-bisheriger Text bleibt als Einleitung sichtbar, auch für Gäste, wenn das Element öffentlich ist. Für eine interne Seite
-den Seitenschutz für die gewünschten Mitgliedergruppen einschalten.
+Unter **Themes → Frontend-Module → Projektaufgaben** das gewünschte Modul anlegen. Auf der Seite wird es als Inhaltselement „Modul“ eingebunden.
 
-## Sichtbarkeit
+## Projekt-Dashboard
 
-Projekt und Aufgabe müssen veröffentlicht sein. Zeitfenster für die Veröffentlichung gelten unabhängig vom geplanten
-Arbeitszeitraum. Projektleitung und Stellvertretung sehen alle sichtbaren Aufgaben, andere Mitglieder die ihnen direkt
-oder über einen Arbeitsschritt zugeordneten Aufgaben. Projekte ohne sichtbare Aufgaben erscheinen nicht.
+Das Dashboard ist ohne Anmeldung zugänglich. Über **Modul schützen** und die Mitgliedergruppen lässt sich der Zugang im Backend beschränken. Der Seitenschutz gilt zusätzlich.
 
-Die Übersicht zeigt den gewichteten Fortschritt der sichtbaren Aufgaben. Die Stunden und die Berichte beziehen sich
-immer auf das angemeldete Mitglied. Das Gantt-Diagramm verwendet die Aufgabentermine. Bei fehlenden Terminen bleibt die
-Aufgabenliste verfügbar. Der dunkle Balken zeigt den Fortschritt. Die Darstellung benötigt weder JavaScript noch externe
-Diagrammdienste.
+Berücksichtigt werden veröffentlichte Projekte im aktuellen Veröffentlichungszeitraum mit Status **Aktiv**. Das geplante Ende schließt überfällige Projekte nicht aus. Mit **Abgeschlossene Projekte anzeigen** wird ein separater aufklappbarer Bereich für den Status **Abgeschlossen** ergänzt. Die Summen im Kopf beziehen sich nur auf aktive Projekte.
 
-## Arbeit dokumentieren
+Öffentlich sind Projektname, Status, Planende, Fortschritt und Aufgabenzahlen. Die Berechnung verwendet die veröffentlichten Aufgaben im gültigen Zeitraum und gewichtet sie nach den geplanten Stunden ihrer Schritte. Fehlen alle Schätzungen, zählen alle Aufgaben gleich. Bei Projekten ohne veröffentlichte Aufgaben zeigt das Modul einen Hinweis. Aufgabeninhalte, Namen der Mitglieder, Arbeitsberichte, Buchungen und Budgetdaten bleiben intern.
 
-1. Aufgabe aufklappen und den eigenen Arbeitsschritt auswählen.
-2. Datum, Stunden (z. B. 1,25), Arbeitsbericht und Fortschritt eingeben. Optional eine Blockade kennzeichnen.
-3. Bei manuell geführten Aufgaben kann der Aufgabenverantwortliche den Gesamtfortschritt im selben Formular eintragen.
-4. **Arbeit speichern** wählen. Der Eintrag erscheint unter **Meine Buchungen**. Bei 100 Prozent gilt der Schritt als
-   erledigt.
+## Meine Projekte
 
-Ein Arbeitsschritt mit eigenem Verantwortlichen kann nur von diesem Mitglied bebucht werden. Nicht zugewiesene Schritte
-übernimmt der Aufgabenverantwortliche. Gibt es noch keinen Schritt, erzeugt die erste Buchung **Meine Arbeit**. Leitung
-und Stellvertretung erhalten durch ihre Rolle allein keine Buchungsrechte. Meilensteine sowie pausierte, abgeschlossene
-und abgebrochene Projekte bleiben schreibgeschützt.
+Diese schreibgeschützte Übersicht erfordert eine Anmeldung. Sie zeigt Projekte, bei denen das Mitglied als Projektleitung oder Stellvertretung eingetragen ist oder eine veröffentlichte Aufgabe oder einen zugehörigen Arbeitsschritt betreut. Sie zeigt Projektlaufzeit, Status und Gesamtfortschritt. Auch das bisherige Inhaltselement „Aufgabenliste“ verwendet die persönliche Übersicht.
 
-Buchungen sind zusätzliche Einträge. Korrekturen erfolgen im Backend. Interne Notizen, Finanzfelder und fremde
-Zeitberichte werden im Frontend nicht angezeigt.
+## Mein Arbeitsvorrat
 
-## Getrennte Frontend-Module
+Hier bearbeiten angemeldete Mitglieder ihre eigenen offenen Aufgaben und Arbeitsschritte. Projektleitung und Stellvertretung allein berechtigen nicht zur Bearbeitung. Abgeschlossene, pausierte und abgebrochene Projekte sowie Meilensteine sind ausgeschlossen.
 
-Unter **Themes → Frontend-Module → Projektaufgaben** stehen zusätzlich zwei eigenständige Typen zur Verfügung. Beide
-lassen sich als Inhaltselement „Modul“ in Artikel einbinden. Gäste erhalten einen Anmeldehinweis.
-
-- **Mein Arbeitsvorrat** (`project_worklist`) zeigt eigene bearbeitbare Aufgaben nach Fälligkeit. Erledigte Aufgaben
-  stehen am Ende. Die Übersicht zählt offene, überfällige und blockierte Aufgaben. Im aufgeklappten Eintrag lassen sich
-  Stunden, Arbeitsbericht und Fortschritt speichern.
-- **Projekt-Dashboard** (`project_dashboard`) zeigt den nach Soll-Stunden gewichteten Fortschritt aller veröffentlichten
-  Aufgaben eines zugeordneten Projekts. Ohne Schätzungen zählen die Aufgaben gleich. Zeitplan und Details beschränken
-  sich auf die für das Mitglied sichtbaren Aufgaben. Dieses Modul verarbeitet keine Buchungen.
-
-Die bisherige kombinierte Ansicht **Meine Projekte** (`project_listing`) bleibt erhalten.
-
-## Aufgabeninhalt ändern
-
-Bei aktiven, direkt zugewiesenen Aufgaben im Arbeitsvorrat oder in „Meine Projekte“ die Aufgabe öffnen und
-**Aufgabeninhalt bearbeiten** wählen. Titel und Beschreibung lassen sich ohne Zeitbuchung speichern. Geänderte
-Beschreibungen werden als einfacher Text mit Zeilenumbrüchen gespeichert. Eine reine Titeländerung lässt die bestehende
-Formatierung der Beschreibung unverändert. Die Zuordnung zu einem einzelnen Arbeitsschritt allein erlaubt keine Änderung
-der übergeordneten Aufgabenbeschreibung.
-
-Mit **Arbeit speichern** werden Arbeitsbericht, Zeit und Fortschritt separat erfasst. Änderungen am Aufgabeninhalt vor
-einer Zeitbuchung speichern.
+- **Aufgabeninhalt bearbeiten** steht direkt zugewiesenen Aufgabenverantwortlichen zur Verfügung. Titel und Beschreibung werden unabhängig von der Arbeitszeit gespeichert. Eine geänderte Beschreibung wird als einfacher Text mit Zeilenumbrüchen gespeichert.
+- **Arbeit speichern** erfasst Datum, Stunden, Arbeitsbericht, Fortschritt und gegebenenfalls eine Blockade. 1,5 Stunden entsprechen 90 Minuten. Bei manueller Fortschrittspflege kann die verantwortliche Person auch den Aufgabenfortschritt ändern.
+- Ein eigener Schritt kann nur durch die zugeordnete Person bebucht werden. Ohne Zuordnung ist der Aufgabenverantwortliche zuständig. Fehlen Arbeitsschritte, entsteht bei der ersten Buchung „Meine Arbeit“.
+- Nach Abschluss entfällt der Eintrag im Arbeitsvorrat. Die Buchungen bleiben im Backend erhalten.

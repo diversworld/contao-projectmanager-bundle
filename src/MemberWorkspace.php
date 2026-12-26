@@ -25,7 +25,7 @@ final class MemberWorkspace
     {
     }
 
-    public function render(FragmentTemplate $template, string $instance, string $view = 'listing'): Response
+    public function render(FragmentTemplate $template, string $instance, string $view = 'listing', bool $includeCompleted = false): Response
     {
         $request = $this->requests->getMainRequest();
         $user = $this->security->getUser();
@@ -33,12 +33,14 @@ final class MemberWorkspace
         $data['pageUrl'] = $request?->getUri() ?? '';
         $data['activeTask'] = 0;
         $data['draft'] = [];
-        if ($user instanceof FrontendUser && $user->id && $request && $this->security->isGranted('ROLE_MEMBER')) {
+        if ('dashboard' === $view) {
+            $data['projects'] = $this->projects->dashboard($includeCompleted);
+        } elseif ($user instanceof FrontendUser && $user->id && $request && $this->security->isGranted('ROLE_MEMBER')) {
             $member = (int)$user->id;
             $data['loggedIn'] = true;
-            if ('dashboard' === $view) {
-                $data['projects'] = $this->projects->dashboard($member);
-            } else {
+            if ('listing' === $view) {
+                $data['projects'] = $this->projects->myProjects($member);
+            } elseif ('worklist' === $view) {
                 $session = $request->getSession();
                 $key = 'project_listing.' . $instance . '.' . $member;
                 $nonce = $session->get($key);
@@ -66,7 +68,7 @@ final class MemberWorkspace
                 }
                 $nonce ??= bin2hex(random_bytes(20));
                 $session->set($key, $nonce);
-                $data['projects'] = 'worklist' === $view ? $this->projects->worklist($member) : $this->projects->overview($member);
+                $data['projects'] = $this->projects->worklist($member);
                 $data['nonce'] = $nonce;
                 $data['token'] = $this->csrf->getToken('project_booking')->getValue();
                 $data['requestToken'] = $this->csrf->getDefaultTokenValue();
@@ -74,7 +76,12 @@ final class MemberWorkspace
         }
 
         $template->set('searchable', false);
-        $template->set('workspace', $this->twig->render('@DiversworldContaoProjectmanager/member_projects.html.twig', $data));
+        $layout = match ($view) {
+            'dashboard' => 'project_dashboard',
+            'worklist' => 'member_projects',
+            default => 'my_projects',
+        };
+        $template->set('workspace', $this->twig->render('@DiversworldContaoProjectmanager/'.$layout.'.html.twig', $data));
         $response = $template->getResponse();
         $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');

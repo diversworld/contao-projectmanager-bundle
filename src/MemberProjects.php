@@ -118,9 +118,13 @@ final class MemberProjects
                 }
                 $pending = array_filter($task['steps'], static fn($step) => $step['progress'] < 100);
                 $task['done'] = !$pending && (($task['steps'] && !$task['manual']) || $task['progress'] >= 100);
+                if ($task['done']) {
+                    unset($project['tasks'][$key]);
+                    continue;
+                }
                 $task['late'] = !$task['done'] && $task['endDate'] && (int)$task['endDate'] < time();
                 $task['blocked'] = in_array('Blockiert', array_column($pending, 'status'), true);
-                $project['open'] += (int)!$task['done'];
+                ++$project['open'];
                 $project['late'] += (int)$task['late'];
                 $project['blocked'] += (int)$task['blocked'];
             }
@@ -137,20 +141,46 @@ final class MemberProjects
         return $projects;
     }
 
-    public function dashboard(int $member): array
+    public function dashboard(bool $includeCompleted = false): array
     {
-        $projects = $this->overview($member);
+        $status = $includeCompleted ? "IN ('Aktiv', 'Abgeschlossen')" : "= 'Aktiv'";
+
+        return $this->summaries("p.projectStatus $status", []);
+    }
+
+    public function myProjects(int $member): array
+    {
+        if ($member <= 0) {
+            return [];
+        }
+
+        return $this->summaries("(p.leader=:member OR p.deputy=:member OR EXISTS (
+            SELECT 1 FROM tl_project_task t WHERE t.pid=p.id AND t.tstamp>0 AND t.published=1
+            AND t.start+0<=:now AND (t.stop='' OR t.stop+0>:now)
+            AND (t.assigned_to=:member OR EXISTS (
+                SELECT 1 FROM tl_project_task_work w WHERE w.pid=t.id AND w.member=:member AND w.tstamp>0
+            ))
+        ))", ['member' => $member]);
+    }
+
+    private function summaries(string $filter, array $params): array
+    {
+        $now = time();
+        $projects = $this->db->fetchAllAssociativeIndexed("SELECT p.id,p.title,p.projectStatus AS status,p.startDate,p.endDate
+            FROM tl_project p WHERE p.published=1 AND p.tstamp>0
+            AND p.start+0<=:now AND (p.stop='' OR p.stop+0>:now) AND $filter
+            ORDER BY p.endDate='' ASC,p.endDate+0,p.title,p.id", $params + ['now' => $now]);
         if (!$projects) {
             return [];
         }
 
-        // Only aggregate progress for other published tasks in a visible project.
+        // Only project-level aggregates leave this method.
         $ids = implode(',', array_map('intval', array_keys($projects)));
         $rows = $this->db->fetchAllAssociative("SELECT t.pid,t.id,t.progress,t.autoProgress,t.endDate,
                 w.id stepId,w.plannedHours,w.status,w.progress stepProgress
             FROM tl_project_task t LEFT JOIN tl_project_task_work w ON w.pid=t.id AND w.tstamp>0
             WHERE t.pid IN ($ids) AND t.published=1 AND t.tstamp>0
-            AND t.start+0<=? AND (t.stop='' OR t.stop+0>?)", [time(), time()]);
+            AND t.start+0<=? AND (t.stop='' OR t.stop+0>?)", [$now, $now]);
         $tasks = $steps = [];
         foreach ($rows as $row) {
             $tasks[$row['pid']][$row['id']] = $row;

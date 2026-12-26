@@ -55,50 +55,7 @@
             line-height: 1.2
         }
 
-        .pm-board .pm-chart {
-            overflow: auto;
-            padding: 1rem;
-            background: #f2f7f8
-        }
-
-        .pm-board .pm-row {
-            display: grid;
-            grid-template-columns:35% 1fr;
-            gap: 1rem;
-            align-items: center;
-            min-width: 32rem;
-            padding: .42rem 0
-        }
-
-        .pm-board .pm-row a {
-            color: var(--ink);
-            text-decoration: underline;
-            text-underline-offset: 3px;
-            overflow-wrap: anywhere
-        }
-
-        .pm-board .pm-track {
-            background: repeating-linear-gradient(90deg, #d0dfe3 0 1px, transparent 1px 25%);
-            position: relative;
-            height: 1.4rem
-        }
-
-        .pm-board .pm-bar {
-            position: absolute;
-            background: #aedbd5;
-            border-radius: 4px;
-            min-width: 5px;
-            height: 100%;
-            overflow: hidden
-        }
-
-        .pm-board .pm-bar i {
-            display: block;
-            background: var(--teal);
-            height: 100%
-        }
-
-        .pm-board .pm-axis, .pm-board summary {
+        .pm-board summary {
             display: flex;
             justify-content: space-between;
             gap: .6rem;
@@ -221,64 +178,26 @@
         <p>Bitte anmelden, um deine Projekte und Aufgaben zu sehen.</p>
     {% else %}
 
-        {% if error and not activeTask %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
+        {% set stillVisible = projects|filter(p => p.tasks[activeTask] is defined)|length %}
+        {% if saved and not stillVisible %}<p class="pm-note" role="status">{{ saved }} Aufgabe abgeschlossen.</p>{% endif %}
+        {% if error and not stillVisible %}<p class="pm-error" role="alert">{{ error }}</p>{% endif %}
         {% for project in projects %}
             <article>
                 <header>
                     <div><small>{{ project.status|default('Projekt') }}</small>
                         <h3>{{ project.title }}</h3></div>
                     <div>
-                        {% if view == 'worklist' %}
-                            <div class="pm-kpi">{{ project.open }} offen</div>
-                            <small>{{ project.late }} überfällig · {{ project.blocked }} blockiert</small>
-                        {% elseif view == 'dashboard' %}
-                            <div class="pm-kpi">{{ project.progress }} % Projektfortschritt</div>
-                            <small>{{ project.complete }} von {{ project.total }} Aufgaben erledigt · {{ project.late }}
-                                überfällig</small>
-                        {% else %}
-                            <div class="pm-kpi">{{ project.progress }} %</div>
-                            <small>Sichtbare Aufgaben · {{ project.hours|number_format(2, ',', '.') }} h von dir</small>
-                        {% endif %}
+                        <div class="pm-kpi">{{ project.open }} offen</div>
+                        <small>{{ project.late }} überfällig · {{ project.blocked }} blockiert</small>
                     </div>
                 </header>
-                {% if view == 'dashboard' %}
-                    <p class="pm-inner">Gesamtwerte für alle veröffentlichten Aufgaben. Der Zeitplan und die Details
-                        zeigen deine sichtbaren Aufgaben.</p>
-                {% endif %}
-                {% if view != 'worklist' and project.from %}
-                    {% set span = project.to - project.from + 86400 %}
-                    <div class="pm-chart" tabindex="0" role="region" aria-label="Gantt-Diagramm">
-                        <div class="pm-row"><strong>Zeitplan</strong><small
-                                class="pm-axis"><span>{{ project.from|date('d.m.Y') }}</span><span>{{ project.to|date('d.m.Y') }}</span></small>
-                        </div>
-                        {% for task in project.tasks %}
-                            <div class="pm-row">
-                                <a href="{{ pageUrl }}#{{ instance }}-{{ task.id }}">{{ task.title }}
-                                    · {{ task.progress }} %</a>
-                                {% set start = task.startDate ?: task.endDate %}
-                                {% if start %}
-                                    {% set end = task.endDate ?: start %}
-                                    <div class="pm-track" title="{{ start|date('d.m.Y') }} – {{ end|date('d.m.Y') }}">
-                                        <span class="pm-bar"
-                                              style="left:{{ (start-project.from)*100/span }}%;width:{{ max(86400,end-start+86400)*100/span }}%"><i
-                                                style="width:{{ task.progress }}%"></i></span>
-                                    </div>
-                                {% else %}<small>Ohne Termin</small>{% endif %}
-                            </div>
-                        {% endfor %}
-                        <small>Dunkelgrün zeigt den erledigten Anteil im geplanten Zeitraum.</small>
-                    </div>
-                {% endif %}
                 {% for task in project.tasks %}
                     <details
-                        id="{{ instance }}-{{ task.id }}" {{ (activeTask == task.id or (project.tasks|length == 1 and view != 'dashboard')) ? 'open' : '' }}>
+                        id="{{ instance }}-{{ task.id }}" {{ (activeTask == task.id or (project.tasks|length == 1)) ? 'open' : '' }}>
                         <summary>
                             <b>{{ task.title }}</b>
-                            {% if view == 'worklist' %}
-                            {% if task.done %}<small>Erledigt</small>{% endif %}
                             {% if task.late %}<small class="pm-error">Überfällig</small>{% endif %}
                             {% if task.blocked %}<small class="pm-error">Blockiert</small>{% endif %}
-                            {% endif %}
                             <small>{% if task.startDate %}ab {{ task.startDate|date('d.m.Y') }} {% endif %}{% if task.endDate %}bis {{ task.endDate|date('d.m.Y') }}{% endif %}</small> {{ task.progress }}
                             %
                         </summary>
@@ -289,7 +208,7 @@
                             {% endif %}
                             {{ _self.dates(task) }}
                             {% if task.plainDescription %}<p>{{ task.plainDescription|nl2br }}</p>{% endif %}
-                            {% if view != 'dashboard' and task.canEditContent %}
+                            {% if task.canEditContent %}
                                 {% set editing = activeTask == task.id and draft.operation|default('') == 'content' %}
                                 <details {{ editing ? 'open' : '' }}>
                                     <summary>Aufgabeninhalt bearbeiten</summary>
@@ -316,7 +235,7 @@
                                     {% if step.description %}<p>{{ step.description|striptags }}</p>{% endif %}
                                     {% if step.instructions %}<p><strong>Arbeitsanweisung</strong>
                                         <br>{{ step.instructions|striptags }}</p>{% endif %}
-                                    {% if view != 'dashboard' and step.editable %}
+                                    {% if step.editable %}
                                         {% set retry = activeTask == task.id and draft.step is defined and draft.step == step.id %}
                                         <form method="post" action="{{ pageUrl }}#{{ instance }}-{{ task.id }}">
                                             {% for name,value in {FORM_SUBMIT:instance, REQUEST_TOKEN:requestToken, project_token:token, booking:nonce, task:task.id, step:step.id, previous:step.progress, oldTotal:task.progress} %}
@@ -345,7 +264,7 @@
                                             <button class="pm-full" type="submit">Arbeit speichern</button>
                                         </form>
                                     {% endif %}
-                                    {% if view != 'dashboard' and step.entries %}
+                                    {% if step.entries %}
                                         <details>
                                             <summary>Meine Buchungen ({{ step.entries|length }})</summary>
                                             {% for entry in step.entries %}
@@ -361,6 +280,6 @@
                 {% endfor %}
             </article>
         {% else %}
-            <p>{{ view == 'worklist' ? 'Aktuell sind dir keine bearbeitbaren Aufgaben zugewiesen.' : 'Für dich sind aktuell keine veröffentlichten Aufgaben vorhanden.' }}</p>{% endfor %}
+            <p>Aktuell sind dir keine offenen Aufgaben zugewiesen.</p>{% endfor %}
     {% endif %}
 </section>
