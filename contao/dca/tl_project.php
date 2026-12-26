@@ -54,6 +54,7 @@ $GLOBALS['TL_DCA']['tl_project'] = [
             'edit',
             'tl_project_task' => ['label' => ['Aufgaben', 'Aufgaben'], 'href' => 'table=tl_project_task', 'icon' => 'articles.svg'],
             'tl_project_milestone' => ['label' => ['Meilensteine', 'Meilensteine'], 'href' => 'table=tl_project_milestone', 'icon' => 'articles.svg'],
+            'schedule' => ['label' => ['Terminplanung', 'Projekttermine planen'], 'href' => 'key=schedule', 'icon' => 'sync.svg'],
             'copy',
             'delete',
 			'cut',

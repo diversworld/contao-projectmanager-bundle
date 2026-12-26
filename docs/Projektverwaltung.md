@@ -55,3 +55,12 @@ Zeitbuchungen des Schritts möglich und werden in beiden Berichtsansichten berü
 
 Nach dem Einspielen des Bundles die Contao-Datenbankmigration ausführen. Für vorhandene Buchungen kann
 `ActualDates::refresh($connection, $taskId)` die Ist-Termine je Aufgabe nachberechnen.
+
+## Terminplanung
+
+In der Projektliste **Terminplanung** öffnen, vorwärts ab Startdatum oder rückwärts ab Enddatum wählen und den gewünschten Stichtag eintragen.
+
+- Beim Verschieben bleiben die Abstände zwischen vorhandenen Terminen erhalten.
+- Bei der Neuberechnung bestimmen die eingetragenen Abhängigkeiten die Reihenfolge. Unabhängige Aufgaben können parallel laufen. Nachfolger beginnen am nächsten Kalendertag. Wochenenden und Feiertage zählen mit. Für Aufgaben ohne Termine ist ein Tag vorgesehen.
+
+Die Vorschau zeigt bisherige und neue Termine. Erst beim Übernehmen werden die Plandaten gespeichert. Datierte Arbeitsschritte verschieben sich mit der Aufgabe. Ist-Termine, Buchungen, Status und Veröffentlichung bleiben erhalten.

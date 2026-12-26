@@ -8,11 +8,11 @@ Inhaltselement „Modul“ eingebunden.
 Das Dashboard ist ohne Anmeldung zugänglich. Über **Modul schützen** und die Mitgliedergruppen lässt sich der Zugang im
 Backend beschränken. Der Seitenschutz gilt zusätzlich.
 
-Berücksichtigt werden veröffentlichte Projekte im aktuellen Veröffentlichungszeitraum mit Status **Aktiv**. Das geplante
+Berücksichtigt werden veröffentlichte Projekte im aktuellen Veröffentlichungszeitraum mit Status **Planung** oder **Aktiv**. Das geplante
 Ende schließt überfällige Projekte nicht aus. Mit **Abgeschlossene Projekte anzeigen** wird ein separater aufklappbarer
-Bereich für den Status **Abgeschlossen** ergänzt. Die Summen im Kopf beziehen sich nur auf aktive Projekte.
+Bereich für den Status **Abgeschlossen** ergänzt. Der Kopf zählt beide offenen Projektstatus getrennt und fasst ihre Aufgaben zusammen. Überfällige Aufgaben werden nur für aktive Projekte gezählt.
 
-Öffentlich sind Projektname, Status, Planende, Fortschritt und Aufgabenzahlen. Die Berechnung verwendet die
+Öffentlich sind Projektname, Status, Planzeitraum, Fortschritt und Aufgabenzahlen. Die Berechnung verwendet die
 veröffentlichten Aufgaben im gültigen Zeitraum und gewichtet sie nach den geplanten Stunden ihrer Schritte. Fehlen alle
 Schätzungen, zählen alle Aufgaben gleich. Bei Projekten ohne veröffentlichte Aufgaben zeigt das Modul einen Hinweis.
 Aufgabeninhalte, Namen der Mitglieder, Arbeitsberichte, Buchungen und Budgetdaten bleiben intern.

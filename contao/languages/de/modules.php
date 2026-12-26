@@ -27,4 +27,4 @@ $GLOBALS['TL_LANG']['MOD']['project_gantt'] = ['Dashboard und Gantt', 'Gantt Dia
 $GLOBALS['TL_LANG']['FMD']['project_modules'] = 'Projektaufgaben';
 $GLOBALS['TL_LANG']['FMD'][ProjectListingController::TYPE] = ['Meine Projekte', 'Persönliche Projektübersicht ohne Bearbeitung'];
 $GLOBALS['TL_LANG']['FMD']['project_worklist'] = ['Mein Arbeitsvorrat', 'Eigene Aufgaben bearbeiten und Arbeitszeit erfassen'];
-$GLOBALS['TL_LANG']['FMD']['project_dashboard'] = ['Projekt-Dashboard', 'Öffentliche Übersicht aktiver und optional abgeschlossener Projekte'];
+$GLOBALS['TL_LANG']['FMD']['project_dashboard'] = ['Projekt-Dashboard', 'Öffentliche Übersicht geplanter, aktiver und optional abgeschlossener Projekte'];

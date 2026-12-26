@@ -143,7 +143,7 @@ final class MemberProjects
 
     public function dashboard(bool $includeCompleted = false): array
     {
-        $status = $includeCompleted ? "IN ('Aktiv', 'Abgeschlossen')" : "= 'Aktiv'";
+        $status = $includeCompleted ? "IN ('Planung', 'Aktiv', 'Abgeschlossen')" : "IN ('Planung', 'Aktiv')";
 
         return $this->summaries("p.projectStatus $status", []);
     }

@@ -22,6 +22,7 @@ $GLOBALS['BE_MOD']['project_modules'] = [
 
     'project_collection' => [
         'tables' => ['tl_project', 'tl_project_task', 'tl_project_task_dependency', 'tl_project_task_work', 'tl_project_time', 'tl_project_milestone', 'tl_content'],
+        'schedule' => [\Diversworld\ContaoProjectmanagerBundle\Controller\BackendModule\ScheduleModule::class, 'generate'],
         'gantt'  => [
             'callback' => ProjectGanttModule::class,
         ],

@@ -67,3 +67,4 @@ $GLOBALS['TL_LANG']['tl_project']['hourlyRate'] = ['Stundensatz', ''];
 $GLOBALS['TL_LANG']['tl_project']['currency'] = ['Währung', ''];
 $GLOBALS['TL_LANG']['tl_project']['projectStatus'] = ['Projektstatus', ''];
 $GLOBALS['TL_LANG']['tl_project']['management_legend'] = 'Projektmanagement';
+$GLOBALS['TL_LANG']['tl_project']['schedule'] = ['Terminplanung', 'Terminplanung für Projekt %s'];

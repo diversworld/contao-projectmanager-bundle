@@ -56,3 +56,4 @@ $GLOBALS['TL_LANG']['tl_project']['secondoption'] = "Second option";
  * Buttons
  */
 $GLOBALS['TL_LANG']['tl_project']['ganttButton'] = ['Gantt-Diagramm', 'Das Gantt-Diagramm für das aktuelle Projekt anzeigen.'];
+$GLOBALS['TL_LANG']['tl_project']['schedule'] = ['Schedule', 'Schedule project %s'];

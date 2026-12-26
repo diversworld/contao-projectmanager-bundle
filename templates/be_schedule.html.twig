@@ -1,0 +1,56 @@
+<div class="tl_listing_container">
+    <a class="header_back" href="{{ back }}">Zur Projektliste</a>
+    <h2>Terminplanung · {{ project.title }}</h2>
+    {% if error %}<p class="tl_error" role="alert">{{ error }}</p>{% endif %}
+    {% if saved %}<p class="tl_confirm">Der Zeitplan wurde gespeichert.</p>{% endif %}
+    <form method="post" action="{{ action }}" class="tl_form">
+        <input type="hidden" name="FORM_SUBMIT" value="{{ scope }}">
+        <input type="hidden" name="REQUEST_TOKEN" value="{{ requestToken }}">
+        <input type="hidden" name="schedule_token" value="{{ token }}">
+        <input type="hidden" name="revision" value="{{ revision }}">
+        <fieldset class="tl_box">
+            <div class="widget w50">
+                <h3><label for="pm-direction">Planungsrichtung</label></h3>
+                <select class="tl_select" id="pm-direction" name="direction">
+                    <option value="start" {{ direction == 'start' ? 'selected' : '' }}>Vorwärts ab Startdatum</option>
+                    <option value="end" {{ direction == 'end' ? 'selected' : '' }}>Rückwärts ab Enddatum</option>
+                </select>
+            </div>
+            <div class="widget w50">
+                <h3><label for="pm-anchor">Gewünschtes Start- oder Enddatum</label></h3>
+                <input class="tl_text" type="date" id="pm-anchor" required name="anchor" value="{{ date }}">
+            </div>
+            <div class="widget clr">
+                <h3><label for="pm-method">Verfahren</label></h3>
+                <select class="tl_select" id="pm-method" name="method">
+                    <option value="shift" {{ method == 'shift' ? 'selected' : '' }}>Bestehenden Zeitplan verschieben</option>
+                    <option value="network" {{ method == 'network' ? 'selected' : '' }}>Nach Abhängigkeiten neu berechnen</option>
+                </select>
+                <p>Verschieben erhält die Abstände und Uhrzeiten. Termine ohne Datum bleiben offen.</p>
+                <p>Bei Neuberechnung laufen unabhängige Aufgaben parallel. Nachfolger beginnen am nächsten Kalendertag.
+                    Die Dauer ergibt sich aus den bisherigen Kalendertagen. Ohne Zeitraum wird ein Tag angesetzt.
+                    Arbeitsschritte verschieben sich mit ihrer Aufgabe. Auch Wochenenden zählen.</p>
+                <p>Die Planung betrifft alle geplanten Termine des Projekts, auch bei bereits bearbeiteten Aufgaben. Ist-Termine und Buchungen bleiben erhalten.</p>
+            </div>
+        </fieldset>
+        {% if preview %}
+            <div style="overflow:auto">
+                <table class="tl_listing" style="width:100%;line-height:2;text-align:left">
+                    <thead><tr><th>Art</th><th>Bezeichnung</th><th>Bisher</th><th>Neu</th></tr></thead>
+                    <tbody>
+                    {% for row in preview %}
+                        <tr><td>{{ row.kind }}</td><td>{{ row.title }}</td><td>{{ row.old }}</td>
+                            <td>{% if row.changed %}<strong>{{ row.new }}</strong>{% else %}Unverändert{% endif %}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+        <div class="tl_submit_container">
+            <button class="tl_submit" name="operation" value="preview">Vorschau berechnen</button>
+            {% if not saved and preview|filter(row => row.changed)|length %}
+                <button class="tl_submit" name="operation" value="apply">Zeitplan übernehmen</button>
+            {% endif %}
+        </div>
+    </form>
+</div>

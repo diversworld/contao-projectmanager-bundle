@@ -4,7 +4,9 @@
             <article>
                 <div class="pm-top">
                     <span>{{ project.status }}</span>
-                    {% if project.endDate %}<small>Planende {{ project.endDate|date('d.m.Y') }}</small>{% endif %}
+                    {% if project.startDate or project.endDate %}
+                        <small>{{ project.startDate ? project.startDate|date('d.m.Y') : 'offen' }} – {{ project.endDate ? project.endDate|date('d.m.Y') : 'offen' }}</small>
+                    {% endif %}
                 </div>
                 <h3>{{ project.title }}</h3>
                 {% if project.total %}
@@ -26,6 +28,8 @@
     </div>
 {% endmacro %}
 {% set active = projects|filter(p => p.status == 'Aktiv') %}
+{% set planned = projects|filter(p => p.status == 'Planung') %}
+{% set ongoing = projects|filter(p => p.status in ['Aktiv', 'Planung']) %}
 {% set completed = projects|filter(p => p.status == 'Abgeschlossen') %}
 <section id="{{ instance }}" class="pm-public" aria-label="Projektfortschritt">
     <style>
@@ -111,16 +115,18 @@
         }
     </style>
     {% set total = 0 %}{% set done = 0 %}{% set late = 0 %}
-    {% for p in active %}
-        {% set total = total + p.total %}{% set done = done + p.complete %}{% set late = late + p.late %}
+    {% for p in ongoing %}
+        {% set total = total + p.total %}{% set done = done + p.complete %}{% set late = late + (p.status == 'Aktiv' ? p.late : 0) %}
     {% endfor %}
     <div class="pm-stats">
         <span><strong>{{ active|length }}</strong> {{ active|length == 1 ? 'aktives Projekt' : 'aktive Projekte' }}</span>
+        <span><strong>{{ planned|length }}</strong> in Planung</span>
         <span><strong>{{ done }} / {{ total }}</strong> Aufgaben erledigt</span>
         <span><strong>{{ late }}</strong> überfällig</span>
     </div>
-    {% if active %}{{ _self.cards(active) }}{% else %}<p>Zurzeit sind keine aktiven Projekte
-        veröffentlicht.</p>{% endif %}
+    {% if active %}{{ _self.cards(active) }}{% endif %}
+    {% if planned %}{{ _self.cards(planned) }}{% endif %}
+    {% if not ongoing and not completed %}<p>Zurzeit sind keine Projekte veröffentlicht.</p>{% endif %}
     {% if completed %}
         <details>
             <summary>Abgeschlossene Projekte ({{ completed|length }})</summary>{{ _self.cards(completed) }}</details>
