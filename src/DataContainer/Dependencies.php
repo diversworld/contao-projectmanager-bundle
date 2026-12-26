@@ -87,6 +87,11 @@ final class Dependencies
         ], ['id' => $task]);
     }
 
+    public function saveDependencies(DataContainer $dc): void
+    {
+        $this->updateTask((int)$dc->id, $dc->activeRecord->predecessor, $dc->activeRecord->successor);
+    }
+
     public function updateTask(int $task, $before, $after): void
     {
         $desired = [];

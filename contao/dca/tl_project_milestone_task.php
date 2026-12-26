@@ -1,23 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
+use Contao\DataContainer;
+use Contao\DC_Table;
+
 $GLOBALS['TL_DCA']['tl_project_milestone_task'] = [
     'config' => [
-        'dataContainer'    => 'Table',
+        'dataContainer' => DC_Table::class,
         'enableVersioning' => true,
-        'sql'              => [
+        'sql' => [
             'keys' => [
-                'id'           => 'primary',
+                'id' => 'primary',
                 'milestone_id' => 'index',
-                'task_id'      => 'index',
+                'task_id' => 'index',
             ],
         ],
     ],
 
     'list' => [
         'sorting' => [
-            'mode'        => 1, // Sortierung nach Meilenstein
-            'fields'      => ['milestone_id', 'task_id'],
-            'flag'        => 1,
+            'mode' => DataContainer::MODE_SORTED, // Sortierung nach Meilenstein
+            'fields' => ['milestone_id', 'task_id'],
+            'flag' => DataContainer::SORT_INITIAL_LETTER_ASC,
             'panelLayout' => 'filter;sort,search,limit',
         ],
         'label' => [
@@ -49,19 +54,19 @@ $GLOBALS['TL_DCA']['tl_project_milestone_task'] = [
             'sql' => "int unsigned NOT NULL default 0",
         ],
         'milestone_id' => [
-            'label'     => ['Meilenstein', 'Verweise auf einen Meilenstein.'],
+            'label' => ['Meilenstein', 'Verweise auf einen Meilenstein.'],
             'inputType' => 'select',
-            'foreignKey'=> 'tl_project_milestone.title',
-            'eval'      => ['mandatory' => true, 'chosen' => true, 'tl_class' => 'w50'],
-            'relation'  => ['type' => 'hasOne', 'load' => 'eager'],
+            'foreignKey' => 'tl_project_milestone.title',
+            'eval' => ['mandatory' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'relation' => ['type' => 'hasOne', 'load' => 'eager'],
             'sql' => "int unsigned NOT NULL",
         ],
         'task_id' => [
-            'label'     => ['Aufgabe', 'Verweise auf eine Aufgabe.'],
+            'label' => ['Aufgabe', 'Verweise auf eine Aufgabe.'],
             'inputType' => 'select',
-            'foreignKey'=> 'tl_project_task.title',
-            'eval'      => ['mandatory' => true, 'chosen' => true, 'tl_class' => 'w50'],
-            'relation'  => ['type' => 'hasOne', 'load' => 'eager'],
+            'foreignKey' => 'tl_project_task.title',
+            'eval' => ['mandatory' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'relation' => ['type' => 'hasOne', 'load' => 'eager'],
             'sql' => "int unsigned NOT NULL",
         ],
     ],

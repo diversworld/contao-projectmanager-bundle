@@ -12,14 +12,12 @@ declare(strict_types=1);
  * @link https://github.com/diversworld/contao-projectmanager-bundle
  */
 
-foreach (['project_listing', 'project_worklist', 'project_dashboard'] as $projectModule) {
+foreach (['project_listing', 'project_worklist'] as $projectModule) {
     $GLOBALS['TL_DCA']['tl_module']['palettes'][$projectModule] = '{title_legend},name,headline,type;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
 }
 
-$GLOBALS['TL_DCA']['tl_module']['palettes']['project_dashboard'] = str_replace(
-    'headline,type;', 'headline,type;{project_dashboard_legend},pmShowCompleted;',
-    $GLOBALS['TL_DCA']['tl_module']['palettes']['project_dashboard']
-);
+$GLOBALS['TL_DCA']['tl_module']['palettes']['project_dashboard'] = '{title_legend},name,headline,type;{project_dashboard_legend},pmShowCompleted;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID';
+
 $GLOBALS['TL_DCA']['tl_module']['fields']['pmShowCompleted'] = [
     'inputType' => 'checkbox',
     'exclude' => false,

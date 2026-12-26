@@ -3,7 +3,7 @@
 namespace Diversworld\ContaoProjectmanagerBundle\DataContainer;
 
 use Contao\DataContainer;
-use Contao\DC_Table;
+use Contao\CoreBundle\DataContainer\RecordLabel;
 use Contao\System;
 use Contao\CoreBundle\Security\ContaoCorePermissions;
 use Diversworld\ContaoProjectmanagerBundle\ProjectReport;
@@ -11,10 +11,10 @@ use Doctrine\DBAL\Connection;
 
 final class Planning
 {
-    public static function member(): array
+    public static function member(bool $mandatory = false): array
     {
         return ['inputType' => 'select', 'foreignKey' => "tl_member.CONCAT(firstname, ' ', lastname)",
-            'eval' => ['chosen' => true, 'includeBlankOption' => true, 'tl_class' => 'w50'],
+            'eval' => ($mandatory ? ['mandatory' => true] : []) + ['chosen' => true, 'includeBlankOption' => true, 'tl_class' => 'w50'],
             'sql' => 'int unsigned NOT NULL default 0'];
     }
 
@@ -59,47 +59,43 @@ final class Planning
         return $value;
     }
 
-    public static function choice(array $options): array
+    public static function choice(array $options, bool $doNotCopy = false): array
     {
         return ['inputType' => 'select', 'options' => $options, 'default' => $options[0],
-            'eval' => ['tl_class' => 'w50'], 'sql' => "varchar(32) NOT NULL default ''"];
+            'eval' => ($doNotCopy ? ['doNotCopy' => true] : []) + ['tl_class' => 'w50'], 'sql' => "varchar(32) NOT NULL default ''"];
     }
 
-    public static function child(string $parent, string $palette): array
+    public static function actualDateField(string $label): array
     {
-        $integer = ['sql' => 'int unsigned NOT NULL default 0'];
-
         return [
-            'config' => ['dataContainer' => DC_Table::class, 'ptable' => $parent, 'enableVersioning' => true,
-                'sql' => ['keys' => ['id' => 'primary', 'pid,sorting' => 'index']]],
-            'list' => [
-                'sorting' => ['mode' => DataContainer::MODE_PARENT, 'fields' => ['sorting'], 'headerFields' => ['title'],
-                    'child_record_callback' => [self::class, 'row']],
-                'operations' => ['edit', 'cut', 'delete', 'show'],
-            ],
-            'palettes' => ['default' => $palette],
-            'fields' => ['id' => ['sql' => 'int unsigned NOT NULL auto_increment'], 'pid' => $integer,
-                'sorting' => $integer, 'tstamp' => $integer, 'member' => self::member()],
+            'label' => [$label, 'Automatisch aus den gebuchten Arbeitstagen berechnet.'],
+            'exclude' => false,
+            'input_field_callback' => [self::class, 'actualDate'],
+            'eval' => ['doNotCopy' => true, 'rgxp' => 'date'],
+            'sql' => 'int unsigned NOT NULL default 0',
         ];
     }
 
-    public static function addTracking(array &$dca): void
+    public static function reportsField(): array
     {
-        foreach (['actualStart' => 'Ist-Beginn', 'actualEnd' => 'Ist-Ende'] as $key => $label) {
-            $dca['fields'][$key] = [
-                'label' => [$label, 'Automatisch aus den gebuchten Arbeitstagen berechnet.'],
-                'exclude' => false,
-                'input_field_callback' => [self::class, 'actualDate'],
-                'eval' => ['doNotCopy' => true, 'rgxp' => 'date'],
-                'sql' => 'int unsigned NOT NULL default 0',
-            ];
-        }
-        $dca['fields']['workReports'] = [
+        return [
             'label' => ['Arbeitsberichte', ''],
             'exclude' => false,
             'eval' => ['doNotShow' => true, 'doNotCopy' => true],
             'input_field_callback' => [self::class, 'reports'],
         ];
+    }
+
+    public function recordLabel(array $row, string $label, DataContainer $dc): string|RecordLabel
+    {
+        $html = match ($dc->table) {
+            'tl_project_task' => $this->task($row),
+            'tl_project_milestone' => $this->milestone($row),
+            'tl_project_task_dependency' => (new Dependencies())->label($row),
+            'tl_project_task_work', 'tl_project_time' => $this->row($row),
+        };
+
+        return class_exists(RecordLabel::class) ? RecordLabel::fromHtml($html) : $html;
     }
 
     private function db(): Connection

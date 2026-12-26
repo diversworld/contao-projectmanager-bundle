@@ -2,25 +2,24 @@
 
 declare(strict_types=1);
 
-use Contao\Backend;
-use Contao\Database;
-use Contao\System;
-use Contao\Input;
-use Contao\StringUtil;
 use Contao\DataContainer;
 use Contao\DC_Table;
-use \Diversworld\ContaoProjectmanagerBundle\EventListener\DataContainer\MilestoneCompletionChecker;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\MilestoneTasks;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectAlias;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation;
+
 /**
  * Table tl_project_milestone
  */
 $GLOBALS['TL_DCA']['tl_project_milestone'] = [
     'config' => [
-        'dataContainer'    => DC_Table::class,
-        'ptable'           => 'tl_project',
+        'dataContainer' => DC_Table::class,
+        'ptable' => 'tl_project',
         'enableVersioning' => true,
-        'sql'              => [
+        'sql' => [
             'keys' => [
-                'id'  => 'primary',
+                'id' => 'primary',
                 'pid' => 'index'
             ]
         ],
@@ -29,17 +28,28 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
         'sorting' => [
             'mode' => DataContainer::MODE_PARENT,
             'fields' => ['sorting'],
+            'flag' => DataContainer::SORT_ASC,
             'headerFields' => ['title', 'startDate', 'endDate'],
-            'child_record_callback' => [\Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::class, 'milestone'],
+            'header_callback' => [ProjectNavigation::class, 'header'],
             'panelLayout' => 'filter;search,limit',
         ],
-        'label' => ['fields' => ['title'], 'format' => '%s'],
-        'operations' => ['edit', 'copy', 'cut', 'delete', 'show', 'toggle' => ['primary' => true]],
+        'label' => [
+            'fields' => ['title'],
+            'format' => '%s',
+            'label_callback' => [Planning::class, 'recordLabel'],
+        ],
+        'operations' => [
+            'new' => ['primary' => true],
+            'edit', 'copy', 'cut', 'delete', 'show', 'toggle' => ['primary' => true],
+        ],
     ],
     'palettes' => [
         '__selector__' => ['addNotes'],
-        // ➜ tasks-Feld in eigener Legende eingeblendet
-        'default'      => '{title_legend},title,alias;{date_legend},milestoneDate,status,responsible,priority;{tasks_legend},tasks;{details_legend},description,addNotes;{publish_legend},published,start,stop',
+        'default' => '{title_legend},title,alias;'
+            . '{date_legend},milestoneDate,status,responsible,priority;'
+            . '{tasks_legend},tasks;'
+            . '{details_legend},description,addNotes;'
+            . '{publish_legend},published,start,stop',
     ],
     'subpalettes' => [
         'addNotes' => 'notes',
@@ -50,7 +60,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
         ],
         'pid' => [
             'foreignKey' => 'tl_project.title',
-            'relation'   => ['type' => 'belongsTo', 'load' => 'lazy'],
+            'relation' => ['type' => 'belongsTo', 'load' => 'lazy'],
             'sql' => "int unsigned NOT NULL default 0",
         ],
         'tstamp' => [
@@ -60,26 +70,26 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'sql' => "int unsigned NOT NULL default 0",
         ],
         'title' => [
-            'label'     => &$GLOBALS['TL_LANG']['tl_project_milestone']['title'],
+            'label' => &$GLOBALS['TL_LANG']['tl_project_milestone']['title'],
             'inputType' => 'text',
-            'search'    => true,
-            'sorting'   => true,
-            'eval'      => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-            'sql'       => "varchar(255) NOT NULL default ''",
+            'search' => true,
+            'sorting' => true,
+            'eval' => ['mandatory' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
+            'sql' => "varchar(255) NOT NULL default ''",
         ],
         'alias' => [
-            'search'        => true,
-            'inputType'     => 'text',
-            'eval'          => ['rgxp' => 'alias', 'doNotCopy' => true, 'unique' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
-            'save_callback' => [['tl_project_milestone', 'generateAlias']],
+            'search' => true,
+            'inputType' => 'text',
+            'eval' => ['rgxp' => 'alias', 'doNotCopy' => true, 'unique' => true, 'maxlength' => 255, 'tl_class' => 'w50'],
+            'save_callback' => [[ProjectAlias::class, 'generateAlias']],
             'sql' => "varchar(255) NOT NULL default ''"
         ],
         'milestoneDate' => [
-            'label'     => &$GLOBALS['TL_LANG']['tl_project_milestone']['milestoneDate'],
+            'label' => &$GLOBALS['TL_LANG']['tl_project_milestone']['milestoneDate'],
             'inputType' => 'text',
-            'filter'    => true,
+            'filter' => true,
             'eval' => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
-            'sql'       => "varchar(10) NOT NULL default ''",
+            'sql' => "varchar(10) NOT NULL default ''",
         ],
         'status' => [
             'inputType' => 'select',
@@ -91,208 +101,81 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'options' => &$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'],
             'reference' => &$GLOBALS['TL_LANG']['tl_project_milestone']['itemStatus'],
 
-            'eval' => ['includeBlankOption' => true, 'submitOnChange' => false, 'chosen' => true, 'mandatory' => false, 'tl_class' => 'w25'],
+            'eval' => ['doNotCopy' => true, 'includeBlankOption' => true, 'submitOnChange' => false, 'chosen' => true, 'mandatory' => false, 'tl_class' => 'w25'],
             'sql' => "varchar(255) NOT NULL default ''",
         ],
         'priority' => [
             'inputType' => 'select',
-            'exclude'   => true,
-            'search'    => true,
-            'filter'    => true,
-            'sorting'   => true,
-            'options'   => ['1', '2', '3'],
-            'eval'      => ['includeBlankOption' => true, 'tl_class' => 'w50'],
-            'sql'       => "varchar(255) NOT NULL default ''",
+            'exclude' => true,
+            'search' => true,
+            'filter' => true,
+            'sorting' => true,
+            'options' => ['1', '2', '3'],
+            'eval' => ['includeBlankOption' => true, 'tl_class' => 'w50'],
+            'sql' => "varchar(255) NOT NULL default ''",
         ],
         'responsible' => [
-            'label'             => &$GLOBALS['TL_LANG']['tl_project_milestone']['member_id'],
-            'inputType'         => 'select',
-            'exclude'           => true,
-            'search'            => true,
-            'filter'            => false,
-            'sorting'           => true,
-            'foreignKey'        => 'tl_member.CONCAT(firstname, " ", lastname)',
-            'eval'              => ['submitOnChange' => true, 'includeBlankOption' => true, 'tl_class' => 'w25 clr'],
+            'label' => &$GLOBALS['TL_LANG']['tl_project_milestone']['member_id'],
+            'inputType' => 'select',
+            'exclude' => true,
+            'search' => true,
+            'filter' => false,
+            'sorting' => true,
+            'foreignKey' => 'tl_member.CONCAT(firstname, " ", lastname)',
+            'eval' => ['submitOnChange' => true, 'includeBlankOption' => true, 'tl_class' => 'w25 clr'],
             'sql' => "int unsigned NOT NULL default 0",
-            'relation'          => ['type' => 'hasOne', 'load' => 'lazy']
+            'relation' => ['type' => 'hasOne', 'load' => 'lazy']
         ],
         'tasks' => [
-            'label'     => ['Aufgaben', 'Wählen Sie die zugehörigen Aufgaben.'],
+            'label' => ['Aufgaben', 'Wählen Sie die zugehörigen Aufgaben.'],
             'inputType' => 'checkboxWizard',
-            'options_callback' => [tl_project_milestone::class, 'getTaskOptionsForProject'],
-            'eval'      => ['multiple' => true, 'tl_class' => 'clr'],
-            'relation'  => [
-                'type'            => 'hasMany',
-                'load'            => 'lazy',
-                'table'           => 'tl_project_task',
-                'field'           => 'id',
-                'referenceTable'  => 'tl_project_milestone_task',
+            'options_callback' => [MilestoneTasks::class, 'getTaskOptionsForProject'],
+            'eval' => ['doNotCopy' => true, 'multiple' => true, 'tl_class' => 'clr'],
+            'relation' => [
+                'type' => 'hasMany',
+                'load' => 'lazy',
+                'table' => 'tl_project_task',
+                'field' => 'id',
+                'referenceTable' => 'tl_project_milestone_task',
                 'referenceColumn' => 'milestone_id',
-                'targetColumn'    => 'task_id',
+                'targetColumn' => 'task_id',
             ],
-            'load_callback' => [['tl_project_milestone', 'loadTasksFromPivot']],
-            'save_callback' => [['tl_project_milestone', 'saveTasksToPivot']],
+            'load_callback' => [[MilestoneTasks::class, 'loadTasksFromPivot']],
+            'save_callback' => [[MilestoneTasks::class, 'saveTasksToPivot']],
             'sql' => "blob NULL",
         ],
         'description' => ['inputType' => 'textarea', 'sql' => 'text NULL'],
         'addNotes' => [
-            'exclude'   => true,
+            'exclude' => true,
             'inputType' => 'checkbox',
-            'eval'      => ['submitOnChange' => true, 'tl_class' => 'w50 clr'],
-            'sql'       => "char(1) NOT NULL default ''"
+            'eval' => ['submitOnChange' => true, 'tl_class' => 'w50 clr'],
+            'sql' => "char(1) NOT NULL default ''"
         ],
         'notes' => [
             'inputType' => 'textarea',
-            'exclude'   => true,
-            'search'    => true,
-            'filter'    => true,
-            'sorting'   => true,
-            'eval'      => ['rte' => 'tinyMCE', 'tl_class' => 'clr'],
-            'sql'       => "text NULL"
+            'exclude' => true,
+            'search' => true,
+            'filter' => true,
+            'sorting' => true,
+            'eval' => ['rte' => 'tinyMCE', 'tl_class' => 'clr'],
+            'sql' => "text NULL"
         ],
         'published' => [
-            'toggle'    => true,
-            'filter'    => true,
+            'toggle' => true,
+            'filter' => true,
             'inputType' => 'checkbox',
-            'eval'      => ['doNotCopy' => true],
-            'sql'       => "char(1) NOT NULL default ''"
+            'eval' => ['doNotCopy' => true],
+            'sql' => "char(1) NOT NULL default ''"
         ],
         'start' => [
             'inputType' => 'text',
-            'eval'      => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
-            'sql'       => "varchar(10) NOT NULL default ''"
+            'eval' => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
+            'sql' => "varchar(10) NOT NULL default ''"
         ],
         'stop' => [
             'inputType' => 'text',
-            'eval'      => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
-            'sql'       => "varchar(10) NOT NULL default ''"
+            'eval' => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
+            'sql' => "varchar(10) NOT NULL default ''"
         ]
     ]
 ];
-
-class tl_project_milestone extends Backend
-{
-    public function getMemberOptions(): array
-    {
-        $options = [];
-        $db = \Contao\Database::getInstance();
-        $result = $db->execute("SELECT id, CONCAT(firstname, ' ', lastname) as name FROM tl_member ORDER BY lastname, firstname");
-
-        while ($result->next()) {
-            $options[$result->id] = $result->name;
-        }
-
-        return $options;
-    }
-
-    /**
-     * Alias-Generator
-     */
-    public function generateAlias(mixed $varValue, DataContainer $dc): mixed
-    {
-        $aliasExists = static function (string $alias) use ($dc): bool {
-            $result = Database::getInstance()
-                ->prepare("SELECT id FROM tl_project_milestone WHERE alias=? AND id!=?")
-                ->execute($alias, $dc->id);
-            return $result->numRows > 0;
-        };
-
-        if (!$varValue) {
-            $varValue = System::getContainer()->get('contao.slug')->generate(
-                $dc->activeRecord->title,
-                [],
-                $aliasExists
-            );
-        } elseif (preg_match('/^[1-9]\d*$/', $varValue)) {
-            throw new Exception(sprintf($GLOBALS['TL_LANG']['ERR']['aliasNumeric'], $varValue));
-        } elseif ($aliasExists($varValue)) {
-            throw new Exception(sprintf($GLOBALS['TL_LANG']['ERR']['aliasExists'], $varValue));
-        }
-
-        return $varValue;
-    }
-
-    /**
-     * Options: alle Tasks des gleichen Projekts (pid)
-     */
-    public function getTaskOptionsForProject(DataContainer $dc): array
-    {
-        // Milestone-PID (Projekt-ID) ermitteln – robust für Neu- und Bearbeitungsfall
-        $pid = 0;
-
-        if ($dc->activeRecord && (int) $dc->activeRecord->pid > 0) {
-            $pid = (int) $dc->activeRecord->pid;
-        } elseif ((int) Input::get('pid') > 0) {
-            $pid = (int) Input::get('pid');
-        }
-
-        // Fallback: ohne PID keine Optionen
-        if ($pid <= 0) {
-            return [];
-        }
-
-        $options = [];
-        $db = Database::getInstance()
-            ->prepare('SELECT id, title FROM tl_project_task WHERE pid=? ORDER BY title')
-            ->execute($pid);
-
-        while ($db->next()) {
-            $options[$db->id] = $db->title;
-        }
-
-        return $options;
-    }
-
-    /**
-     * Aufgaben aus der Pivot-Tabelle laden.
-     */
-    public function loadTasksFromPivot($value, DataContainer $dc): array
-    {
-        if (!$dc->id) {
-            return [];
-        }
-
-        $db = Database::getInstance()
-            ->prepare('SELECT task_id FROM tl_project_milestone_task WHERE milestone_id=?')
-            ->execute($dc->id);
-
-        $tasks = [];
-        while ($db->next()) {
-            $tasks[] = $db->task_id;
-        }
-
-        return $tasks;
-    }
-
-
-    /**
-     * Aufgaben in die Pivot-Tabelle speichern.
-     */
-    public function saveTasksToPivot($value, DataContainer $dc): string
-    {
-        $value = array_intersect(StringUtil::deserialize($value, true), array_keys($this->getTaskOptionsForProject($dc)));
-
-        if ($dc->id) {
-            // Bestehende Einträge löschen
-            Database::getInstance()
-                ->prepare('DELETE FROM tl_project_milestone_task WHERE milestone_id=?')
-                ->execute($dc->id);
-
-            // Neue Einträge hinzufügen
-            foreach ($value as $taskId) {
-                Database::getInstance()
-                    ->prepare('INSERT INTO tl_project_milestone_task (milestone_id, task_id) VALUES (?, ?)')
-                    ->execute($dc->id, $taskId);
-            }
-        }
-
-        return serialize($value);
-    }
-}
-
-$GLOBALS['TL_DCA']['tl_project_milestone']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
-foreach (['status', 'tasks'] as $pmField) {
-    $GLOBALS['TL_DCA']['tl_project_milestone']['fields'][$pmField]['eval']['doNotCopy'] = true;
-}
-
-$GLOBALS['TL_DCA']['tl_project_milestone']['list']['operations']['new'] = ['primary' => true];

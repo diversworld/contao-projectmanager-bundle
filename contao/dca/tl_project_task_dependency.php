@@ -1,7 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
+use Contao\DataContainer;
 use Contao\DC_Table;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning;
 use Diversworld\ContaoProjectmanagerBundle\DataContainer\Dependencies;
+use Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation;
 
 // contao/dca/tl_project_task_dependency.php
 $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
@@ -9,27 +14,33 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
         'dataContainer' => DC_Table::class,
         'onsubmit_callback' => [[Dependencies::class, 'save']],
         'ondelete_callback' => [[Dependencies::class, 'delete']],
-        'ptable'           => 'tl_project_task', // gehört zu einer Aufgabe
+        'ptable' => 'tl_project_task', // gehört zu einer Aufgabe
         'enableVersioning' => true,
+        'doNotCopyRecords' => true,
         'sql' => [
             'keys' => [
-                'id'          => 'primary',
-				'pid'         => 'index',
-				'predecessor' => 'index',
-				'successor'   => 'index',
+                'id' => 'primary',
+                'pid' => 'index',
+                'predecessor' => 'index',
+                'successor' => 'index',
             ],
         ],
     ],
     'list' => [
-        'label' => ['fields' => ['id'], 'format' => 'Abhängigkeit #%s'],
+        'label' => [
+            'fields' => ['id'],
+            'format' => 'Abhängigkeit #%s',
+            'label_callback' => [Planning::class, 'recordLabel'],
+        ],
         'sorting' => [
-            'mode'         => 4,
-            'fields'       => ['sorting'],
+            'mode' => DataContainer::MODE_PARENT,
+            'fields' => ['sorting'],
             'headerFields' => ['title'], // zeigt Aufgabenname im Header
-            'panelLayout'  => 'filter;search,limit',
-            'child_record_callback' => [Dependencies::class, 'label'],
+            'panelLayout' => 'filter;search,limit',
+            'header_callback' => [ProjectNavigation::class, 'header'],
         ],
         'operations' => [
+            'new' => ['primary' => true],
             'edit', 'delete', 'show',
         ],
     ],
@@ -50,20 +61,33 @@ $GLOBALS['TL_DCA']['tl_project_task_dependency'] = [
         'sorting' => [
             'sql' => "int unsigned NOT NULL default 0",
         ],
+        'predecessor' => [
+            'label' => ['Aufgabe als Vorgänger', ''],
+            'inputType' => 'select',
+            'options_callback' => [Dependencies::class, 'options'],
+            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'sql' => 'int unsigned NOT NULL default 0',
+        ],
+        'milestonePredecessor' => [
+            'label' => ['Meilenstein als Vorgänger', ''],
+            'inputType' => 'select',
+            'options_callback' => [Dependencies::class, 'options'],
+            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'sql' => 'int unsigned NOT NULL default 0',
+        ],
+        'successor' => [
+            'label' => ['Aufgabe als Nachfolger', ''],
+            'inputType' => 'select',
+            'options_callback' => [Dependencies::class, 'options'],
+            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'sql' => 'int unsigned NOT NULL default 0',
+        ],
+        'milestoneSuccessor' => [
+            'label' => ['Meilenstein als Nachfolger', ''],
+            'inputType' => 'select',
+            'options_callback' => [Dependencies::class, 'options'],
+            'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
+            'sql' => 'int unsigned NOT NULL default 0',
+        ],
     ],
 ];
-
-foreach (['predecessor' => 'Aufgabe als Vorgänger', 'milestonePredecessor' => 'Meilenstein als Vorgänger', 'successor' => 'Aufgabe als Nachfolger', 'milestoneSuccessor' => 'Meilenstein als Nachfolger'] as $field => $label) {
-    $GLOBALS['TL_DCA']['tl_project_task_dependency']['fields'][$field] = [
-        'label' => [$label, ''],
-        'inputType' => 'select',
-        'options_callback' => [Dependencies::class, 'options'],
-        'eval' => ['includeBlankOption' => true, 'chosen' => true, 'tl_class' => 'w50'],
-        'sql' => 'int unsigned NOT NULL default 0',
-    ];
-}
-
-$GLOBALS['TL_DCA']['tl_project_task_dependency']['list']['sorting']['header_callback'] = [\Diversworld\ContaoProjectmanagerBundle\DataContainer\ProjectNavigation::class, 'header'];
-$GLOBALS['TL_DCA']['tl_project_task_dependency']['config']['doNotCopyRecords'] = true;
-
-$GLOBALS['TL_DCA']['tl_project_task_dependency']['list']['operations']['new'] = ['primary' => true];
