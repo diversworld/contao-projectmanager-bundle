@@ -101,7 +101,7 @@ $GLOBALS['TL_DCA']['tl_project_milestone'] = [
             'label'     => &$GLOBALS['TL_LANG']['tl_project_milestone']['milestoneDate'],
             'inputType' => 'text',
             'filter'    => true,
-            'eval'      => ['rgxp' => 'date', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
+            'eval' => ['rgxp' => 'datim', 'datepicker' => true, 'tl_class' => 'w50 wizard'],
             'sql'       => "varchar(10) NOT NULL default ''",
         ],
         'status' => [

@@ -54,7 +54,7 @@ final class ScheduleModule
         try {
             [$nodes, $edges] = $this->load($db, $id, $apply);
             $project = $nodes['p'];
-            $this->checkAccess('tl_project', $project, []);
+            $this->checkAccess('tl_project', array_diff_key($project, ['calendars' => true]), []);
             $date = $posted ? (string)$post->get('anchor') : '';
             if ($posted) {
                 $dates = (new ProjectSchedule())->calculate($nodes, $edges, $direction, $method, $date);
@@ -64,7 +64,7 @@ final class ScheduleModule
                 }
 
                 foreach ($dates as $key => $values) {
-                    $row = $nodes[$key];
+                    $row = array_diff_key($nodes[$key], ['calendars' => true]);
                     $table = self::TABLES[$key[0]];
                     $this->checkAccess($table, $row, $values);
                     $changes = array_diff_assoc($values, $row);
@@ -93,7 +93,7 @@ final class ScheduleModule
         }
 
         return $container->get('twig')->render('@DiversworldContaoProjectmanager/be_schedule.html.twig', [
-            'project' => $project, 'direction' => $direction, 'method' => $method, 'date' => $date,
+            'project' => array_diff_key($project, ['calendars' => true]), 'direction' => $direction, 'method' => $method, 'date' => $date,
             'scope' => $scope, 'action' => $request->getUri(), 'requestToken' => $csrf->getDefaultTokenValue(),
             'token' => $csrf->getToken($scope)->getValue(), 'error' => $error, 'saved' => $saved,
             'preview' => $preview, 'revision' => $revision,
@@ -118,7 +118,7 @@ final class ScheduleModule
     private function period(array $row): string
     {
         if (isset($row['milestoneDate'])) {
-            return $row['milestoneDate'] ? date('d.m.Y', (int)$row['milestoneDate']) : '–';
+            return $row['milestoneDate'] ? date('d.m.Y H:i', (int)$row['milestoneDate']) : '–';
         }
         $format = static fn($date) => $date ? date('d.m.Y H:i', (int)$date) : 'offen';
         return $format($row['startDate']) . ' – ' . $format($row['endDate']);
@@ -139,7 +139,7 @@ final class ScheduleModule
             }
         }
         foreach ($db->fetchAllAssociative('SELECT w.* FROM tl_project_task_work w JOIN tl_project_task t ON t.id=w.pid
-            WHERE t.pid=? AND t.tstamp>0 AND w.tstamp>0 ORDER BY w.id' . $suffix, [$id]) as $step) {
+            WHERE t.pid=? AND t.tstamp>0 AND w.tstamp>0 ORDER BY w.sorting,w.id' . $suffix, [$id]) as $step) {
             $nodes['w' . $step['id']] = $step;
         }
         foreach ($db->fetchAllAssociative('SELECT d.* FROM tl_project_task_dependency d JOIN tl_project_task t ON t.id=d.pid
@@ -154,6 +154,15 @@ final class ScheduleModule
         foreach ($db->fetchAllAssociative('SELECT d.* FROM tl_project_milestone_dependency d JOIN tl_project_milestone m ON m.id=d.milestone_id
             WHERE m.pid=? AND m.tstamp>0 ORDER BY d.id' . $suffix, [$id]) as $edge) {
             $edges[] = ['m' . $edge['depends_on_id'], 'm' . $edge['milestone_id']];
+        }
+        $ids = array_unique(array_filter(array_map('intval', array_merge(
+            array_column($nodes, 'assigned_to'), array_column($nodes, 'member')
+        ))));
+        if ($ids) {
+            $nodes['p']['calendars'] = $db->fetchAllAssociativeIndexed(
+                'SELECT id,pmDay1,pmDay2,pmDay3,pmDay4,pmDay5,pmDay6,pmDay7,pmVacation
+                 FROM tl_member WHERE id IN (' . implode(',', $ids) . ') ORDER BY id' . $suffix
+            );
         }
         return [$nodes, $edges];
     }

@@ -65,7 +65,7 @@ $GLOBALS['TL_DCA']['tl_project'] = [
 
     'palettes' => [
         '__selector__' => ['addNotes'],
-        'default' => '{title_legend},title,alias,projectNumber,projectStatus;{management_legend},leader,deputy,plannedHours,budget,currency,hourlyRate;{date_legend},startDate,endDate;{details_legend},description,addNotes;{publish_legend},published,start,stop',
+        'default' => '{title_legend},title,alias,projectNumber,projectStatus;{management_legend},leader,deputy,plannedHours,budget,currency,hourlyRate;{calendar_legend},workDays,workStart,workEnd,dailyHours,holidayRegion,extraDaysOff;{date_legend},startDate,endDate;{details_legend},description,addNotes;{publish_legend},published,start,stop',
     ],
 
     'subpalettes' => [
@@ -199,3 +199,32 @@ $GLOBALS['TL_DCA']['tl_project']['fields'] += [
     'projectStatus' => Planning::choice(['Planung', 'Aktiv', 'Pausiert', 'Abgeschlossen', 'Abgebrochen']),
 ];
 $GLOBALS['TL_DCA']['tl_project']['fields']['endDate']['save_callback'][] = [Planning::class, 'endDate'];
+
+$calendar = &$GLOBALS['TL_DCA']['tl_project']['fields'];
+$calendar['workDays'] = [
+    'inputType' => 'checkbox', 'options' => range(1, 7), 'default' => range(1, 5),
+    'reference' => &$GLOBALS['TL_LANG']['tl_project']['weekdays'],
+    'eval' => ['multiple' => true, 'mandatory' => true, 'tl_class' => 'clr'],
+    'sql' => "varchar(255) NOT NULL default '" . serialize(range(1, 5)) . "'",
+];
+foreach (['workStart' => '08:00', 'workEnd' => '17:00'] as $field => $time) {
+    $calendar[$field] = [
+        'inputType' => 'text', 'default' => $time,
+        'eval' => ['mandatory' => true, 'maxlength' => 5, 'tl_class' => 'w50'],
+        'sql' => "varchar(5) NOT NULL default '$time'",
+    ];
+}
+$calendar['dailyHours'] = array_replace(Planning::amount(), ['default' => '8.00', 'sql' => 'decimal(12,2) NOT NULL default 8.00']);
+$calendar['dailyHours']['save_callback'] = [[Planning::class, 'dailyHours']];
+unset($calendar);
+
+$GLOBALS['TL_DCA']['tl_project']['fields']['holidayRegion'] = [
+    'inputType' => 'select', 'options' => \Diversworld\ContaoProjectmanagerBundle\GermanHolidays::REGIONS,
+    'default' => 'DE', 'eval' => ['tl_class' => 'w50'],
+    'sql' => "varchar(2) NOT NULL default 'DE'",
+];
+$GLOBALS['TL_DCA']['tl_project']['fields']['extraDaysOff'] = [
+    'inputType' => 'textarea', 'eval' => ['tl_class' => 'clr', 'rows' => 3],
+    'save_callback' => [[\Diversworld\ContaoProjectmanagerBundle\Availability::class, 'validateDates']],
+    'sql' => 'text NULL',
+];

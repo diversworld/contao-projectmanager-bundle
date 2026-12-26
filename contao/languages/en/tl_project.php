@@ -57,3 +57,19 @@ $GLOBALS['TL_LANG']['tl_project']['secondoption'] = "Second option";
  */
 $GLOBALS['TL_LANG']['tl_project']['ganttButton'] = ['Gantt-Diagramm', 'Das Gantt-Diagramm für das aktuelle Projekt anzeigen.'];
 $GLOBALS['TL_LANG']['tl_project']['schedule'] = ['Schedule', 'Schedule project %s'];
+
+$GLOBALS['TL_LANG']['tl_project']['calendar_legend'] = 'Standard working hours';
+
+$GLOBALS['TL_LANG']['tl_project']['workDays'] = ['Working days', ''];
+
+$GLOBALS['TL_LANG']['tl_project']['workStart'] = ['Start of work', 'HH:MM'];
+
+$GLOBALS['TL_LANG']['tl_project']['workEnd'] = ['End of work', 'HH:MM'];
+
+$GLOBALS['TL_LANG']['tl_project']['dailyHours'] = ['Hours per day', 'Unused time is a break in the middle of the day.'];
+
+$GLOBALS['TL_LANG']['tl_project']['weekdays'] = array_combine(range(1, 7), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']);
+
+$GLOBALS['TL_LANG']['tl_project']['holidayRegion'] = ['Holidays', 'Germany covers nationwide holidays only.'];
+
+$GLOBALS['TL_LANG']['tl_project']['extraDaysOff'] = ['Additional days off', 'One date or range per line, e.g. 24.12.2027-31.12.2027.'];

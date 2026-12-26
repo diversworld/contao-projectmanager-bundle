@@ -68,3 +68,19 @@ $GLOBALS['TL_LANG']['tl_project']['currency'] = ['Währung', ''];
 $GLOBALS['TL_LANG']['tl_project']['projectStatus'] = ['Projektstatus', ''];
 $GLOBALS['TL_LANG']['tl_project']['management_legend'] = 'Projektmanagement';
 $GLOBALS['TL_LANG']['tl_project']['schedule'] = ['Terminplanung', 'Terminplanung für Projekt %s'];
+
+$GLOBALS['TL_LANG']['tl_project']['calendar_legend'] = 'Standardarbeitszeit';
+
+$GLOBALS['TL_LANG']['tl_project']['workDays'] = ['Arbeitstage', ''];
+
+$GLOBALS['TL_LANG']['tl_project']['workStart'] = ['Arbeitsbeginn', 'HH:MM'];
+
+$GLOBALS['TL_LANG']['tl_project']['workEnd'] = ['Arbeitsende', 'HH:MM'];
+
+$GLOBALS['TL_LANG']['tl_project']['dailyHours'] = ['Arbeitsstunden pro Tag', 'Die übrige Zeit im Zeitfenster wird als mittige Pause berücksichtigt.'];
+
+$GLOBALS['TL_LANG']['tl_project']['weekdays'] = array_combine(range(1, 7), ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']);
+
+$GLOBALS['TL_LANG']['tl_project']['holidayRegion'] = ['Feiertage', 'Deutschland umfasst nur die bundesweiten Feiertage.'];
+
+$GLOBALS['TL_LANG']['tl_project']['extraDaysOff'] = ['Weitere freie Tage', 'Örtliche Feiertage oder Betriebsferien je Zeile, z. B. 08.08.2027 oder 24.12.2027-31.12.2027.'];

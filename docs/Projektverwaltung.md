@@ -63,8 +63,27 @@ gewünschten Stichtag eintragen.
 
 - Beim Verschieben bleiben die Abstände zwischen vorhandenen Terminen erhalten.
 - Bei der Neuberechnung bestimmen die eingetragenen Abhängigkeiten die Reihenfolge. Unabhängige Aufgaben können parallel
-  laufen. Nachfolger beginnen am nächsten Kalendertag. Wochenenden und Feiertage zählen mit. Für Aufgaben ohne Termine
-  ist ein Tag vorgesehen.
+  laufen. Nachfolger können am selben Arbeitstag beginnen. Meilensteine verbrauchen keine Arbeitszeit.
+
+Unter **Standardarbeitszeit** im Projekt die Wochentage, Beginn und Ende (HH:MM) sowie die täglichen Nettoarbeitsstunden
+festlegen. Vorgabe ist Montag bis Freitag von 08:00 bis 17:00 Uhr mit acht Stunden. Die Differenz liegt als Pause in der
+Tagesmitte. Unter **Feiertage** gilt Deutschland für bundesweite Feiertage. Ein Bundesland ergänzt die landesweiten
+Feiertage nach heutiger Rechtslage. Örtliche Ausnahmen wie das Augsburger Friedensfest sowie Betriebsferien unter
+**Weitere freie Tage** eintragen. Je Zeile ist ein Datum oder Zeitraum möglich, etwa 24.12.2027-31.12.2027.
+
+Unter **Mitglieder → Projektplanung – Arbeitszeiten und Urlaub** die Arbeitszeiten je Wochentag eintragen,
+etwa 08:00-12:00, 13:00-16:00. Sobald ein Tag ausgefüllt ist, ersetzt diese Woche die Projektarbeitszeiten.
+Leere Tage sind dann frei. Urlaub gilt einschließlich beider Grenztage und verwendet dasselbe Format wie freie Tage.
+Er gilt auch für Mitglieder ohne eigene Wochenzeiten. Die Felder lassen sich über die Backend-Berechtigungen freigeben.
+
+Bei der Neuberechnung werden Schritte mit Planstunden in ihrer Reihenfolge eingeplant. Die Zuweisung am Schritt
+hat Vorrang vor der Aufgabe. Reststunden erhält die zuständige Person der Aufgabe. Übersteigt die Summe der
+Schritte den Aufwand der Aufgabe, muss dieser korrigiert oder auf 0 gesetzt werden. Innerhalb einer Berechnung
+werden Zeiten desselben Mitglieds nur einmal vergeben. Andere Projekte werden dabei nicht berücksichtigt.
+
+**Geplante Stunden** an der Aufgabe haben Vorrang. Bei 0 zählt die Summe der geplanten Stunden der Arbeitsschritte.
+Fehlt auch diese, plant das System einen Arbeitstag ein. Es rundet auf Minuten. Eine Aufgabe mit zehn Stunden ab Freitag
+um 08:00 Uhr endet mit den Vorgaben am Montag um 10:00 Uhr.
 
 Die Vorschau zeigt bisherige und neue Termine. Erst beim Übernehmen werden die Plandaten gespeichert. Datierte
-Arbeitsschritte verschieben sich mit der Aufgabe. Ist-Termine, Buchungen, Status und Veröffentlichung bleiben erhalten.
+Arbeitsschritte ohne Stunden verschieben sich mit der Aufgabe. Ist-Termine, Buchungen, Status und Veröffentlichung bleiben erhalten.

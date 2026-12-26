@@ -30,9 +30,14 @@
                     </option>
                 </select>
                 <p>Verschieben erhält die Abstände und Uhrzeiten. Termine ohne Datum bleiben offen.</p>
-                <p>Bei Neuberechnung laufen unabhängige Aufgaben parallel. Nachfolger beginnen am nächsten Kalendertag.
-                    Die Dauer ergibt sich aus den bisherigen Kalendertagen. Ohne Zeitraum wird ein Tag angesetzt.
-                    Arbeitsschritte verschieben sich mit ihrer Aufgabe. Auch Wochenenden zählen.</p>
+                <p>Bei Neuberechnung laufen unabhängige Aufgaben parallel. Nachfolger nutzen die nächste freie
+                    Arbeitsminute.
+                    Es gelten die geplanten Stunden der Aufgabe, ersatzweise die Summe ihrer Arbeitsschritte oder ein
+                    Arbeitstag.
+                    Arbeitszeit {{ project.workStart }} – {{ project.workEnd }} Uhr, {{ project.dailyHours }} Stunden
+                    pro Arbeitstag.
+                    Feiertage ({{ project.holidayRegion }}), freie Tage, persönliche Arbeitszeiten und Urlaub werden berücksichtigt.
+                    Schritte mit Planstunden folgen der Reihenfolge im Backend.</p>
                 <p>Die Planung betrifft alle geplanten Termine des Projekts, auch bei bereits bearbeiteten Aufgaben.
                     Ist-Termine und Buchungen bleiben erhalten.</p>
             </div>

@@ -20,7 +20,7 @@ final class MemberProjects
 
         $now = time();
         $sql = "SELECT p.id projectId,p.title projectTitle,p.projectStatus,p.leader,p.deputy,
-                t.id,t.title,t.description,t.assigned_to,t.startDate,t.endDate,t.actualStart,t.actualEnd,t.progress,t.autoProgress,t.milestone
+                t.id,t.title,t.description,t.assigned_to,t.startDate,t.endDate,t.actualStart,t.actualEnd,t.progress,t.autoProgress,t.plannedHours,t.milestone
             FROM tl_project p JOIN tl_project_task t ON t.pid=p.id
             WHERE p.published=1 AND t.published=1 AND p.tstamp>0 AND t.tstamp>0
             AND p.start+0<=:now AND (p.stop='' OR p.stop+0>:now)
@@ -58,7 +58,7 @@ final class MemberProjects
             $owner = (int)$task['assigned_to'] === $member;
             $open = !in_array($task['projectStatus'], ['Abgeschlossen', 'Abgebrochen', 'Pausiert'], true) && !$task['milestone'];
             $children = $steps[$task['id']] ?? [];
-            $task['plannedHours'] = array_sum(array_column($children, 'plannedHours'));
+            $task['plannedHours'] = (float)$task['plannedHours'] ?: array_sum(array_column($children, 'plannedHours'));
             if ($task['autoProgress']) {
                 $task['progress'] = ProjectReport::progress($children, (int)$task['progress']);
             }
@@ -176,8 +176,8 @@ final class MemberProjects
 
         // Only project-level aggregates leave this method.
         $ids = implode(',', array_map('intval', array_keys($projects)));
-        $rows = $this->db->fetchAllAssociative("SELECT t.pid,t.id,t.progress,t.autoProgress,t.endDate,
-                w.id stepId,w.plannedHours,w.status,w.progress stepProgress
+        $rows = $this->db->fetchAllAssociative("SELECT t.pid,t.id,t.progress,t.autoProgress,t.plannedHours,t.endDate,
+                w.id stepId,w.plannedHours stepHours,w.status,w.progress stepProgress
             FROM tl_project_task t LEFT JOIN tl_project_task_work w ON w.pid=t.id AND w.tstamp>0
             WHERE t.pid IN ($ids) AND t.published=1 AND t.tstamp>0
             AND t.start+0<=? AND (t.stop='' OR t.stop+0>?)", [$now, $now]);
@@ -185,7 +185,7 @@ final class MemberProjects
         foreach ($rows as $row) {
             $tasks[$row['pid']][$row['id']] = $row;
             if ($row['stepId']) {
-                $steps[$row['id']][] = ['progress' => $row['stepProgress'], 'status' => $row['status'], 'plannedHours' => $row['plannedHours']];
+                $steps[$row['id']][] = ['progress' => $row['stepProgress'], 'status' => $row['status'], 'plannedHours' => $row['stepHours']];
             }
         }
         foreach ($projects as $id => &$project) {
@@ -194,7 +194,7 @@ final class MemberProjects
             foreach ($all as $key => &$task) {
                 $children = $steps[$key] ?? [];
                 unset($task['status']);
-                $task['plannedHours'] = array_sum(array_column($children, 'plannedHours'));
+                $task['plannedHours'] = (float)$task['plannedHours'] ?: array_sum(array_column($children, 'plannedHours'));
                 if ($task['autoProgress']) {
                     $task['progress'] = ProjectReport::progress($children, (int)$task['progress']);
                 }

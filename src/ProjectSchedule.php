@@ -80,16 +80,25 @@ final class ProjectSchedule
     private function network(array $nodes, array $edges, DateTimeImmutable $anchor, bool $back): array
     {
         $spans = $dependencies = $dates = [];
+        $project = $nodes['p'];
+        $calendars = [0 => new WorkCalendar($project)];
+        $steps = [];
+        foreach ($nodes as $key => $node) {
+            if ('w' === $key[0] && (float)($node['plannedHours'] ?? 0) > 0) {
+                $steps['t' . $node['pid']][$key] = (int)round(60 * (float)$node['plannedHours']);
+            }
+        }
         foreach ($nodes as $key => $node) {
             if (!in_array($key[0], ['m', 't'], true)) {
                 continue;
             }
-            $start = (int)($node['startDate'] ?? 0);
-            $end = (int)($node['endDate'] ?? 0);
-            if ($start && $end && $end < $start) {
-                throw new DomainException('Ungültiger Zeitraum bei ' . $node['title']);
+            $planned = (int)round(60 * (float)($node['plannedHours'] ?? 0));
+            $sum = array_sum($steps[$key] ?? []);
+            $spans[$key] = 'm' === $key[0] || !empty($node['milestone'])
+                ? 0 : ($planned ?: ($sum ?: $calendars[0]->capacity));
+            if ($sum > $spans[$key]) {
+                throw new DomainException('Die Arbeitsschritte überschreiten die Planstunden der Aufgabe „' . $node['title'] . '“. Bitte Stunden anpassen oder 0 für die automatische Summe wählen.');
             }
-            $spans[$key] = $start && $end && empty($node['milestone']) ? self::days($start, $end) : 0;
             $dependencies[$key] = [];
         }
         if (!$spans) {
@@ -105,49 +114,52 @@ final class ProjectSchedule
             $dependencies[$to][$from] = true;
         }
 
-        // Calculate earliest starts or latest finishes, preserving the local time across DST changes.
-        $offsets = [];
+        $first = PHP_INT_MAX;
+        $last = 0;
+        $origin = $anchor->setTime($back ? 23 : 0, $back ? 59 : 0)->getTimestamp();
+        $bounds = [];
         while ($dependencies) {
             $count = count($dependencies);
             foreach ($dependencies as $key => $parents) {
                 if (array_intersect_key($parents, $dependencies)) {
                     continue;
                 }
-                $offset = 0;
-                foreach ($parents as $parent => $_) {
-                    $offset = max($offset, $offsets[$parent] + $spans[$parent] + 1);
+                $limits = array_intersect_key($bounds, $parents);
+                $cursor = $limits ? ($back ? min($limits) : max($limits)) : $origin;
+                $owner = (int)($nodes[$key]['assigned_to'] ?? 0);
+                $parts = $steps[$key] ?? [];
+                $rest = $spans[$key] - array_sum($parts);
+                if ($rest || !$parts) {
+                    $parts[$key] = $rest;
                 }
-                $offsets[$key] = $offset;
+                $start = PHP_INT_MAX;
+                $end = 0;
+                foreach ($back ? array_reverse($parts, true) : $parts as $part => $minutes) {
+                    $id = (int)($nodes[$part]['member'] ?? 0) ?: $owner;
+                    $calendars[$id] ??= new WorkCalendar($project, $project['calendars'][$id] ?? []);
+                    if (!$minutes && $limits) {
+                        $from = $to = $cursor;
+                    } else {
+                        [$from, $to] = $calendars[$id]->plan($cursor, $minutes, $back, $id > 0);
+                    }
+                    if ($part !== $key) {
+                        $dates[$part] = ['startDate' => $from, 'endDate' => $to];
+                    }
+                    $cursor = $back ? $from : $to;
+                    $start = min($start, $from);
+                    $end = max($end, $to);
+                }
+                $bounds[$key] = $cursor;
+                $dates[$key] = 'm' === $key[0]
+                    ? ['milestoneDate' => $start]
+                    : ['startDate' => $start, 'endDate' => $end];
+                $first = min($first, $start);
+                $last = max($last, $end);
                 unset($dependencies[$key]);
             }
             if ($count === count($dependencies)) {
                 throw new DomainException('Die Abhängigkeiten bilden einen Kreis. Bitte Vorgänger und Nachfolger prüfen.');
             }
-        }
-
-        $first = PHP_INT_MAX;
-        $last = 0;
-        foreach ($offsets as $key => $offset) {
-            $node = $nodes[$key];
-            $startDay = $back ? -$offset - $spans[$key] : $offset;
-            $day = $anchor->modify(sprintf('%+d days', $startDay));
-            if ('m' === $key[0]) {
-                $start = $end = $day->getTimestamp();
-                $dates[$key] = ['milestoneDate' => $start];
-            } else {
-                $startTime = $node['startDate'] ? date('H:i:s', (int)$node['startDate']) : '09:00:00';
-                $endTime = $node['endDate'] ? date('H:i:s', (int)$node['endDate']) : '17:00:00';
-                $start = $day->modify($startTime)->getTimestamp();
-                $end = $day->modify('+' . $spans[$key] . ' days')->modify($endTime)->getTimestamp();
-                if (!empty($node['milestone'])) {
-                    $end = $start;
-                } elseif ($end < $start) {
-                    throw new DomainException('Bitte beide Uhrzeiten für ' . $node['title'] . ' ergänzen.');
-                }
-                $dates[$key] = ['startDate' => $start, 'endDate' => $end];
-            }
-            $first = min($first, $start);
-            $last = max($last, $end);
         }
         $dates['p'] = ['startDate' => $first, 'endDate' => $last];
         return $dates;

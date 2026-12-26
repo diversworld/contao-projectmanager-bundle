@@ -70,7 +70,7 @@ $GLOBALS['TL_DCA']['tl_project_task'] = [
         '__selector__' => ['addNotes'],
         'default' => '{title_legend},title,alias,priority,status,progress,autoProgress,assigned_to;
                            {task_legend},predecessor,successor,milestone;
-                           {date_legend},startDate,endDate,actualStart,actualEnd,workReports;
+                           {date_legend},plannedHours,startDate,endDate,actualStart,actualEnd,workReports;
                            {details_legend},description,addNotes;{publish_legend},published,start,stop',
     ],
     'fields' => [
@@ -310,3 +310,5 @@ $GLOBALS['TL_DCA']['tl_project_task']['fields']['autoProgress'] = [
 
 \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::addTracking($GLOBALS['TL_DCA']['tl_project_task']);
 $GLOBALS['TL_DCA']['tl_project_task']['config']['onsubmit_callback'][] = [\Diversworld\ContaoProjectmanagerBundle\ActualDates::class, 'saved'];
+
+$GLOBALS['TL_DCA']['tl_project_task']['fields']['plannedHours'] = \Diversworld\ContaoProjectmanagerBundle\DataContainer\Planning::amount();

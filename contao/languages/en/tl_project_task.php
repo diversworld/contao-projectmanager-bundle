@@ -76,3 +76,5 @@ $GLOBALS['TL_LANG']['tl_project_task']['taskPriority'] = [
  * Buttons
  */
 $GLOBALS['TL_LANG']['tl_project_task']['customButton'] = "Start custom routine";
+
+$GLOBALS['TL_LANG']['tl_project_task']['plannedHours'] = ['Planned hours', 'Use 0 to sum planned step hours.'];

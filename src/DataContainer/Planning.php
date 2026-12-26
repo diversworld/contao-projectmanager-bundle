@@ -35,6 +35,21 @@ final class Planning
         return $number;
     }
 
+    public function dailyHours($value, DataContainer $dc): string
+    {
+        $hours = $this->decimal($value, $dc);
+        try {
+            new \Diversworld\ContaoProjectmanagerBundle\WorkCalendar([
+                'workStart' => (string)\Contao\Input::post('workStart'),
+                'workEnd' => (string)\Contao\Input::post('workEnd'),
+                'dailyHours' => $hours,
+            ]);
+        } catch (\DomainException $e) {
+            throw new \InvalidArgumentException($e->getMessage());
+        }
+        return $hours;
+    }
+
     public function endDate($value, DataContainer $dc)
     {
         if ($value && (int)$value < (int)$dc->activeRecord->startDate) {
@@ -173,7 +188,7 @@ final class Planning
         $status = $lang['taskStatus'][$row['status']] ?? $row['status'];
         $done = count(array_filter($steps, static fn($step) => ProjectReport::progress([$step]) >= 100));
         $details = $done . '/' . count($steps) . ' Schritte erledigt · Ist/Soll: '
-            . $this->hours(array_sum(array_column($steps, 'actual'))) . ' / ' . $this->hours(array_sum(array_column($steps, 'plannedHours')));
+            . $this->hours(array_sum(array_column($steps, 'actual'))) . ' / ' . $this->hours((float)$row['plannedHours'] ?: array_sum(array_column($steps, 'plannedHours')));
 
         return $this->card($row, $percent, $this->person((int)$row['assigned_to']) . ' · '
             . $this->escape($status . ' · Priorität ' . $priority), $details);
